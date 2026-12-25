@@ -60,8 +60,6 @@ def test_reject_unverified_or_inconsistent_inputs():
 
 
 def test_review_uses_only_cited_evidence(monkeypatch):
-
-
     a, b = verified("A", "课程由软件学院负责"), verified("B", "软件学院在A楼")
     fake = Mock(side_effect=[response("A楼", (2, "A楼")), '{"supported":false}'])
     monkeypatch.setattr(api.client, "complete", fake)
@@ -75,7 +73,6 @@ CONFIG = HippoRagConfig("test", "utf8-v1", "gpt-4o-mini", "text-embedding-3-smal
 
 
 def test_no_evidence_or_invalid_citation_skips_calls(monkeypatch):
-
     fake = Mock(return_value=response("周五", (9, "周五")))
     monkeypatch.setattr(client, "complete", fake)
     assert api.generate_answer("Q", [], CONFIG) == gen.ABSTAIN
@@ -85,7 +82,6 @@ def test_no_evidence_or_invalid_citation_skips_calls(monkeypatch):
 
 
 def test_dependency_failure_propagates(monkeypatch):
-
     monkeypatch.setattr(client, "complete", Mock(side_effect=client.ModelUnavailable()))
     with pytest.raises(client.ModelUnavailable):
         api.generate_answer("Q", [verified("A", "周五")], CONFIG)
@@ -94,3 +90,38 @@ def test_dependency_failure_propagates(monkeypatch):
 @pytest.mark.parametrize("review", ['{"supported":"true"}', '[]', 'bad', '{"supported":1}'])
 def test_review_fails_closed(review):
     assert not gen.approved(review)
+
+
+@pytest.mark.parametrize("revision,version,day", [
+    (1, 1, "周五"), (2, 2, "周日"), (3, None, None), (4, 3, "周一"),
+])
+def test_notice_replay(monkeypatch, revision, version, day):
+    items = [] if day is None else [
+        verified("course-notice", f"课程实验提交窗口为{day}。", version, revision)
+    ]
+    replies = [] if not items else [response(day, (1, day)), '{"supported":true}']
+    fake = Mock(side_effect=replies)
+    monkeypatch.setattr(client, "complete", fake)
+    result = api.generate_answer("课程实验在哪一天提交？", items, CONFIG)
+    assert result.text == (f"{day}[1]" if items else None)
+    assert result.cited_chunk_ids == tuple(x.chunk.ref.chunk_id for x in items)
+    assert fake.call_count == len(replies)
+
+
+@pytest.mark.parametrize("revision,version,office", [(3, 1, "A楼"), (4, 2, "B楼"), (5, None, None)])
+def test_office_replay(monkeypatch, revision, version, office):
+    items = [verified("B", "软件学院办公室位于A楼。", revision=revision),
+             verified("C", "计算机学院办公室位于B楼。", revision=revision)]
+    if version:
+        school = "软件学院" if version == 1 else "计算机学院"
+        items.append(verified("A", f"区块链课程由{school}负责。", version, revision))
+        replies = [response(office, (3, school), (version, office)), '{"supported":true}']
+        expected = AnswerDraft(office + "[1][2]", (
+            items[2].chunk.ref.chunk_id, items[version - 1].chunk.ref.chunk_id,
+        ))
+    else:
+        replies = ['{"status":"insufficient"}']
+        expected = gen.ABSTAIN
+    monkeypatch.setattr(client, "complete", Mock(side_effect=replies))
+    result = api.generate_answer("区块链课程负责学院的办公室在哪里？", items, CONFIG)
+    assert result == expected
