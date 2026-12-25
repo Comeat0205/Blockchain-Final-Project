@@ -1,0 +1,729 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./schemas.json",
+  "$defs": {
+    "DocId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "Version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "Revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "Hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "OperationId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+    },
+    "TxId": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Hash"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Mode": {
+      "type": "string",
+      "enum": [
+        "fabric",
+        "mock"
+      ]
+    },
+    "VersionKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "doc_id",
+        "version"
+      ],
+      "properties": {
+        "doc_id": {
+          "$ref": "#/$defs/DocId"
+        },
+        "version": {
+          "$ref": "#/$defs/Version"
+        }
+      }
+    },
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "uri"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "uri": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "PublicPublishRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "expected_version",
+        "content",
+        "source",
+        "depends_on"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/OperationId"
+        },
+        "expected_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Version"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000000
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionKey"
+          },
+          "uniqueItems": true,
+          "maxItems": 100
+        }
+      }
+    },
+    "GatewayPublishRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "expected_version",
+        "content_hash",
+        "source",
+        "depends_on"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/OperationId"
+        },
+        "expected_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Version"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionKey"
+          },
+          "uniqueItems": true,
+          "maxItems": 100
+        }
+      }
+    },
+    "RevokeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "reason"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/OperationId"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      }
+    },
+    "VersionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "content_hash",
+        "source",
+        "previous_version",
+        "depends_on",
+        "published_revision",
+        "publication_tx_id"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/VersionKey"
+        },
+        "content_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "previous_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Version"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionKey"
+          }
+        },
+        "published_revision": {
+          "$ref": "#/$defs/Version"
+        },
+        "publication_tx_id": {
+          "$ref": "#/$defs/TxId"
+        }
+      }
+    },
+    "VersionEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "revision",
+        "record",
+        "tx_id",
+        "reason"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "publish",
+            "update",
+            "revoke"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/Version"
+        },
+        "record": {
+          "$ref": "#/$defs/VersionRecord"
+        },
+        "tx_id": {
+          "$ref": "#/$defs/TxId"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "WriteResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "event"
+      ],
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "event": {
+          "$ref": "#/$defs/VersionEvent"
+        }
+      }
+    },
+    "HistoryResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "events"
+      ],
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionEvent"
+          }
+        }
+      }
+    },
+    "ResolveRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "as_of_revision"
+      ],
+      "properties": {
+        "as_of_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Revision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "LedgerSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "ledger_revision",
+        "records"
+      ],
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "ledger_revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionRecord"
+          }
+        }
+      }
+    },
+    "HealthResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "mode"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "degraded"
+          ]
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        }
+      }
+    },
+    "QueryRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "as_of_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Revision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "top_k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 5
+        }
+      }
+    },
+    "EvidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chunk_id",
+        "key",
+        "start_byte",
+        "end_byte",
+        "chunk_hash"
+      ],
+      "properties": {
+        "chunk_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}:v[1-9][0-9]*:b[0-9]+-[1-9][0-9]*$"
+        },
+        "key": {
+          "$ref": "#/$defs/VersionKey"
+        },
+        "start_byte": {
+          "$ref": "#/$defs/Revision"
+        },
+        "end_byte": {
+          "$ref": "#/$defs/Version"
+        },
+        "chunk_hash": {
+          "$ref": "#/$defs/Hash"
+        }
+      }
+    },
+    "Citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "text",
+        "content_hash",
+        "source",
+        "publication_tx_id"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000000
+        },
+        "content_hash": {
+          "$ref": "#/$defs/Hash"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "publication_tx_id": {
+          "$ref": "#/$defs/TxId"
+        }
+      }
+    },
+    "QueryResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "ledger_revision",
+        "status",
+        "answer",
+        "citations"
+      ],
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "ledger_revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "answered",
+            "insufficient_evidence"
+          ]
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 20
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "answered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "citations": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "answer": {
+            "type": "null"
+          },
+          "citations": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    "VerifyRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "ledger_revision"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "ledger_revision": {
+          "$ref": "#/$defs/Revision"
+        }
+      }
+    },
+    "VerifyResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "ledger_revision",
+        "ref",
+        "verdict",
+        "reason"
+      ],
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "ledger_revision": {
+          "$ref": "#/$defs/Revision"
+        },
+        "ref": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "rejected",
+            "mock"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "not_selected",
+                "invalid_reference",
+                "content_mismatch"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "mock"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "const": "mock"
+          },
+          "reason": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "rejected"
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "verdict": {
+              "const": "rejected"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "reason": {
+              "type": "string"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "reason": {
+              "type": "null"
+            }
+          }
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "INVALID_REQUEST",
+            "UNAUTHORIZED",
+            "NOT_FOUND",
+            "VERSION_CONFLICT",
+            "OPERATION_CONFLICT",
+            "NOT_IMPLEMENTED",
+            "DEPENDENCY_UNAVAILABLE",
+            "COMMIT_UNKNOWN"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "EvaluationCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "question",
+        "as_of_revision",
+        "expected_status",
+        "gold_answers",
+        "gold_versions"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "as_of_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Revision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_status": {
+          "type": "string",
+          "enum": [
+            "answered",
+            "insufficient_evidence"
+          ]
+        },
+        "gold_answers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        },
+        "gold_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VersionKey"
+          }
+        }
+      }
+    }
+  }
+}
