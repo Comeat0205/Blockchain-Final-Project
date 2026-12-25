@@ -2,6 +2,29 @@
 
 接收 E、F 的 HTTP 请求，协调 B 的解析与索引、C 的检索与生成以及 D 的链上版本核验。向客户端输出统一的文档事件、历史记录、回答及可验证引用。
 
+## 阶段 3A · 真实 Fabric 与模拟问答
+
+先按 [D 的部署说明](../../services/blockchain_service/README.md) 用独立测试网启动 Fabric 和 Go 网关。在同一 PowerShell 会话保留启动脚本设置的 `TRACERAG_GATEWAY_TOKEN`，回到仓库根目录启动 A。也可将 `TRACERAG_GATEWAY_URL` 和 `TRACERAG_GATEWAY_TOKEN` 通过本地进程环境配置为 D 提供的值。远程网关使用 HTTPS，或通过经过认证的隧道转到本机环回地址。
+
+```powershell
+$env:TRACERAG_GATEWAY_URL = 'http://127.0.0.1:8081'
+python -m pip install -r apps/backend/requirements.txt
+python -m uvicorn apps.backend.fabric_app:create_fabric_app --factory --host 127.0.0.1 --port 8000
+```
+
+该入口将 D 的发布和更新、撤销、历史与快照接到真实 HTTP 网关，链上响应使用 `mode: fabric`。B、C 仍为 A 的测试替身，生成文本带「模拟问答」标识，健康检查和问答响应带 `X-TraceRAG-Knowledge-Mode: mock`。健康检查的 `ready` 表示后端已启动，真实网关连通性可通过快照、历史或独立验收验证。
+
+D 成功确认写入后，A 校验共享响应结构、交易 ID 和回执对应的文档版本。明确的业务拒绝保留原错误码。内部认证失败和未建立连接时，公开 API 返回 `503 DEPENDENCY_UNAVAILABLE`。发送后没有可信写回执时，最多沿用原 `operation_id` 和原请求体重放一次，仍无法确定时返回 `503 COMMIT_UNKNOWN`。读取超时返回 `503 DEPENDENCY_UNAVAILABLE`。网关配置和令牌只通过本地环境提供。
+
+真实验收会写入三笔有效修订。请对专用测试网运行，开始时应没有活跃文档，并避免同时写入。脚本通过 A 调用 D，核对中文来源与撤销原因、原文 UTF-8 字节和哈希、提交回执、历史快照、幂等、冲突、真实凭据校验和引用复验。
+
+```powershell
+python -m pip install -r apps/backend/tests/requirements.txt
+python -m apps.backend.tests.fabric_smoke
+```
+
+如果使用其他有活跃文档的账本，A 构建完整快照索引时需要能读取该快照中每份文档的链下原文。D 的账本向 A 提供原文哈希和元数据。
+
 ## 阶段 2 · 本地模拟启动
 
 在仓库根目录用 Python 3.10 环境运行。
@@ -64,7 +87,7 @@ node --test tests/frontend-api.test.mjs
 | [indexes.py](indexes.py) | 根据 manifest 选取索引视图，协调进程内构建、校验和工件发布。 |
 | [ports.py](ports.py) | A 侧定义 `compute_index_id()` 与 `max_citations`，供阶段 2 测试替身使用。真实接入前由接口双方对齐共享签名。 |
 | [storage.py](storage.py) | 原子写入链下原文，以哈希定位历史版本。 |
-| `gateway_client.py` | 实现 `LedgerGateway` HTTP 适配、错误映射、超时和提交未知后的重试。 |
+| [gateway_client.py](gateway_client.py) · [fabric_app.py](fabric_app.py) | 实现 `LedgerGateway` HTTP 适配、错误映射、超时和同操作 ID 重试，提供阶段 3A 的混合启动入口。 |
 | `tests/` | 提供注入式测试替身与 API 回归用例。 |
 
 优先用 B、C、D 的测试替身调用 `create_app`。核对 [公共 HTTP 协议](../../contracts/public.openapi.json) 和 [网关 HTTP 协议](../../contracts/gateway.openapi.json)，然后注入 B、C 的 `api` 模块及 D 的 HTTP 客户端。
@@ -74,3 +97,10 @@ E 在独立开发端口运行时，可通过开发服务器代理公共 API，�
 验收时对当前与历史问题分别检查所用版本。测试篡改原文、候选文本与字节区间对不上、生成返回未知引用、撤销后最新视图无有效证据、网关超时等路径。写入响应的成功条件是 D 确认 Fabric 提交有效。
 
 文档列表与知识图谱查询待团队确认后加入公共 API。 [契约提案](../../contracts/proposals/document-list-and-knowledge-graph.md)
+
+## 阶段 3B · 真实索引与生成的对接条件
+
+- B 已在 `indexing.api` 导出 `compute_index_id(versions, config)` 和 `compute_config_id(config)`。用固定的 HippoRAG 提交和 B 的依赖构建快照，沿用 `utf8-v1` 及同一模型配置。用真实语料确认原子发布后可从最终目录重载 manifest、图谱、向量和片段来源。
+- C 现有 `generate_answer(question, evidence, config)` 使用三参数签名。联调前确认是扩展 C 的签名，还是在 A 层保留 `max_citations` 并转调三参数函数。A 在两种方案下都限制传入证据与返回引用的数量，并将 C 的 `ModelUnavailable` 映射为 `503`。
+- B 固定 `openai==3.76.1`，C 仍要求 `openai>=1.50,<3`。B、C 先确定同一 SDK 版本，再用干净的 Python 3.10 环境联装和复跑两边测试。
+- 文档列表和知识图谱查询仍在提案中，当前公开 OpenAPI 中没有这两条路由。仓库内尚无已批准的契约变更记录。
