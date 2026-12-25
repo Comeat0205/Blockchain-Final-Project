@@ -7,10 +7,12 @@ from contracts.models import (
 )
 
 
+from .ranking import rank_candidates
+
 def retrieve_evidence(
     question: str, index: SharedIndex, *, limit: int
 ) -> Sequence[CandidateEvidence]:
-    raise NotImplementedError("C: rank candidate evidence using B's shared index")
+    return rank_candidates(question, index, limit)
 
 
 def generate_answer(
