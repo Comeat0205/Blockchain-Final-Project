@@ -1,12 +1,13 @@
 import json
+from unittest.mock import Mock
 from hashlib import sha256
 
 import pytest
 
 from contracts.models import (
-    AnswerDraft, Chunk, EvidenceRef, Source, VerifiedEvidence, VersionKey, VersionRecord,
+    HippoRagConfig, AnswerDraft, Chunk, EvidenceRef, Source, VerifiedEvidence, VersionKey, VersionRecord,
 )
-from services.knowledge_service.retrieval import generation as gen
+from services.knowledge_service.retrieval import api, client, generation as gen
 
 
 def verified(doc, text, version=1, revision=4):
@@ -56,3 +57,40 @@ def test_reject_unverified_or_inconsistent_inputs():
         gen.prepare([item, verified("B", "新", revision=3)])
     with pytest.raises(ValueError):
         gen.prepare([item, verified("A", "新", version=2)])
+
+
+def test_review_uses_only_cited_evidence(monkeypatch):
+
+
+    a, b = verified("A", "课程由软件学院负责"), verified("B", "软件学院在A楼")
+    fake = Mock(side_effect=[response("A楼", (2, "A楼")), '{"supported":false}'])
+    monkeypatch.setattr(api.client, "complete", fake)
+    assert api.generate_answer("课程负责学院在哪里？", [a, b], CONFIG) == gen.ABSTAIN
+    review = json.loads(fake.call_args.args[2])
+    assert review["answer"] == "A楼[1]"
+    assert [e["chunk_id"] for e in review["evidence"]] == [b.chunk.ref.chunk_id]
+
+
+CONFIG = HippoRagConfig("test", "utf8-v1", "gpt-4o-mini", "text-embedding-3-small")
+
+
+def test_no_evidence_or_invalid_citation_skips_calls(monkeypatch):
+
+    fake = Mock(return_value=response("周五", (9, "周五")))
+    monkeypatch.setattr(client, "complete", fake)
+    assert api.generate_answer("Q", [], CONFIG) == gen.ABSTAIN
+    fake.assert_not_called()
+    assert api.generate_answer("Q", [verified("A", "周五")], CONFIG) == gen.ABSTAIN
+    assert fake.call_count == 1
+
+
+def test_dependency_failure_propagates(monkeypatch):
+
+    monkeypatch.setattr(client, "complete", Mock(side_effect=client.ModelUnavailable()))
+    with pytest.raises(client.ModelUnavailable):
+        api.generate_answer("Q", [verified("A", "周五")], CONFIG)
+
+
+@pytest.mark.parametrize("review", ['{"supported":"true"}', '[]', 'bad', '{"supported":1}'])
+def test_review_fails_closed(review):
+    assert not gen.approved(review)
