@@ -57,7 +57,7 @@ class PhaseOneApiTests(unittest.TestCase):
         self.assert_schema(response, "Error")
         self.assertEqual(response.json()["code"], code)
 
-    def test_health_and_openapi_show_phase_one_routes(self):
+    def test_health_and_openapi_show_public_routes(self):
         health = self.client.get("/api/v1/health")
         self.assertEqual(health.status_code, 200)
         self.assert_schema(health, "HealthResponse")
@@ -69,6 +69,9 @@ class PhaseOneApiTests(unittest.TestCase):
                 "/api/v1/health",
                 "/api/v1/documents/{doc_id}/versions",
                 "/api/v1/documents/{doc_id}/history",
+                "/api/v1/documents/{doc_id}/versions/{version}/revoke",
+                "/api/v1/query",
+                "/api/v1/citations/verify",
             },
         )
         self.assertEqual(self.client.get("/schemas.json").json(), SCHEMAS)

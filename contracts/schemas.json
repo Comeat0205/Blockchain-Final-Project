@@ -660,7 +660,8 @@
             "OPERATION_CONFLICT",
             "NOT_IMPLEMENTED",
             "DEPENDENCY_UNAVAILABLE",
-            "COMMIT_UNKNOWN"
+            "COMMIT_UNKNOWN",
+            "INTERNAL_ERROR"
           ]
         },
         "message": {

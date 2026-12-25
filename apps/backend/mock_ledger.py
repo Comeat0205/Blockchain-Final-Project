@@ -1,4 +1,4 @@
-"""Process-local LedgerGateway test double for publication and history."""
+"""Process-local LedgerGateway test double."""
 
 from threading import Lock
 from typing import Sequence
@@ -39,7 +39,8 @@ class MockLedgerGateway:
             if previous is not None:
                 record = previous.event.record
                 if (
-                    record.key.doc_id == doc_id
+                    previous.event.kind != "revoke"
+                    and record.key.doc_id == doc_id
                     and record.previous_version == expected_version
                     and record.content_hash == content_hash
                     and record.source == source
@@ -57,7 +58,7 @@ class MockLedgerGateway:
 
             for key in dependencies:
                 dependency_history = self._events.get(key.doc_id, ())
-                if not 1 <= key.version <= len(dependency_history):
+                if not dependency_history or not 1 <= key.version <= dependency_history[-1].record.key.version:
                     raise ApiError(404, "NOT_FOUND", "A dependency version was not found.")
 
             revision = self._revision + 1
@@ -77,11 +78,14 @@ class MockLedgerGateway:
                 tx_id=None,
                 reason=None,
             )
-            response = WriteResponse(mode="mock", event=event)
-            self._events.setdefault(doc_id, []).append(event)
-            self._operations[operation_id] = response
-            self._revision = revision
-            return response
+            return self._commit(operation_id, event)
+
+    def _commit(self, operation_id: str, event: VersionEvent) -> WriteResponse:
+        response = WriteResponse(mode="mock", event=event)
+        self._events.setdefault(event.record.key.doc_id, []).append(event)
+        self._operations[operation_id] = response
+        self._revision = event.revision
+        return response
 
     def history(self, doc_id: str) -> HistoryResponse:
         with self._lock:
@@ -91,7 +95,36 @@ class MockLedgerGateway:
             return HistoryResponse(mode="mock", events=tuple(events))
 
     def revoke(self, key: VersionKey, *, operation_id: str, reason: str) -> WriteResponse:
-        raise NotImplementedError("Revocation is outside the phase 1 test double")
+        with self._lock:
+            previous = self._operations.get(operation_id)
+            if previous is not None:
+                event = previous.event
+                if event.kind == "revoke" and event.record.key == key and event.reason == reason:
+                    return previous
+                raise ApiError(409, "OPERATION_CONFLICT", "Operation ID already has a different request.")
+
+            history = self._events.get(key.doc_id)
+            if not history or key.version > history[-1].record.key.version or key.version < 1:
+                raise ApiError(404, "NOT_FOUND", "Document version was not found.")
+            latest = history[-1]
+            if latest.kind == "revoke" or latest.record.key != key:
+                raise ApiError(409, "VERSION_CONFLICT", "Only the current active version can be revoked.")
+            return self._commit(
+                operation_id,
+                VersionEvent("revoke", self._revision + 1, latest.record, None, reason),
+            )
 
     def resolve(self, *, as_of_revision: int | None) -> LedgerSnapshot:
-        raise NotImplementedError("Snapshot resolution is outside the phase 1 test double")
+        with self._lock:
+            revision = self._revision if as_of_revision is None else as_of_revision
+            if not 0 <= revision <= self._revision:
+                raise ApiError(400, "INVALID_REQUEST", "Revision is outside the ledger range.")
+            records = []
+            for doc_id in sorted(self._events):
+                event = next(
+                    (item for item in reversed(self._events[doc_id]) if item.revision <= revision),
+                    None,
+                )
+                if event is not None and event.kind != "revoke":
+                    records.append(event.record)
+            return LedgerSnapshot("mock", revision, tuple(records))
