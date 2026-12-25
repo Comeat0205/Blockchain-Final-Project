@@ -1,0 +1,30 @@
+# B、C 共用的 HippoRAG 运行依赖。
+# 上游必须安装固定提交，不要改用 PyPI 上的最新 hipporag：
+#   git clone https://github.com/OSU-NLP-Group/HippoRAG.git
+#   git checkout d5c8329422e0a0b834a15874545cb6a74b4f9b26
+#   python -m pip install -e <HippoRAG 本地目录>
+#   python -m pip install -r services/knowledge_service/indexing/requirements.txt
+#
+# 已在 Python 3.10.22 验证。HippoRAG 2.0.0a5 要求 openai>=3.3.1,<4。
+# 同一进程里的 C 也必须使用这一组版本。
+
+torch==2.5.1
+transformers==4.45.2
+openai==3.76.1
+litellm==1.73.1
+networkx==3.4.2
+python-igraph==0.11.8
+tiktoken==0.7.0
+pydantic==2.11.7
+tenacity==8.5.0
+einops==0.8.2
+tqdm==4.70.2
+boto3==1.45.8
+nest-asyncio==1.6.0
+numpy==2.2.6
+pandas==2.3.3
+pyarrow==25.0.1
+requests==2.34.2
+scipy==1.15.3
+filelock==4.1.0
+httpx==0.29.0
