@@ -1,0 +1,89 @@
+name: tracerag-d
+services:
+  tools:
+    image: hyperledger/fabric-tools:2.5.12
+    working_dir: /data
+    volumes: [material:/data, client:/client, package:/package, "./:/config:ro"]
+    environment:
+      CORE_PEER_ADDRESS: peer0.org1.example.com:7051
+      CORE_PEER_LOCALMSPID: Org1MSP
+      CORE_PEER_MSPCONFIGPATH: /data/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp
+      CORE_PEER_TLS_ENABLED: "true"
+      CORE_PEER_TLS_ROOTCERT_FILE: /data/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt
+    command: ["bash","/config/network.sh"]
+  orderer.example.com:
+    image: hyperledger/fabric-orderer:2.5.12
+    volumes: [material:/data:ro, orderer:/var/hyperledger/production/orderer]
+    environment:
+      ORDERER_GENERAL_LISTENADDRESS: 0.0.0.0
+      ORDERER_GENERAL_LOCALMSPID: OrdererMSP
+      ORDERER_GENERAL_LOCALMSPDIR: /data/ordererOrganizations/example.com/orderers/orderer.example.com/msp
+      ORDERER_GENERAL_BOOTSTRAPMETHOD: none
+      ORDERER_GENERAL_TLS_ENABLED: "true"
+      ORDERER_GENERAL_TLS_PRIVATEKEY: /data/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.key
+      ORDERER_GENERAL_TLS_CERTIFICATE: /data/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+      ORDERER_GENERAL_TLS_ROOTCAS: "[/data/ordererOrganizations/example.com/orderers/orderer.example.com/tls/ca.crt]"
+      ORDERER_GENERAL_CLUSTER_CLIENTCERTIFICATE: /data/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+      ORDERER_GENERAL_CLUSTER_CLIENTPRIVATEKEY: /data/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.key
+      ORDERER_GENERAL_CLUSTER_ROOTCAS: "[/data/ordererOrganizations/example.com/orderers/orderer.example.com/tls/ca.crt]"
+      ORDERER_CHANNELPARTICIPATION_ENABLED: "true"
+      ORDERER_ADMIN_LISTENADDRESS: 0.0.0.0:7053
+      ORDERER_ADMIN_TLS_ENABLED: "true"
+      ORDERER_ADMIN_TLS_CERTIFICATE: /data/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+      ORDERER_ADMIN_TLS_PRIVATEKEY: /data/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.key
+      ORDERER_ADMIN_TLS_CLIENTROOTCAS: "[/data/ordererOrganizations/example.com/orderers/orderer.example.com/tls/ca.crt]"
+  peer0.org1.example.com:
+    image: hyperledger/fabric-peer:2.5.12
+    volumes: [material:/data:ro, peer:/var/hyperledger/production]
+    environment:
+      CORE_PEER_ID: peer0.org1.example.com
+      CORE_PEER_ADDRESS: peer0.org1.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODEADDRESS: peer0.org1.example.com:7052
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org1.example.com:7051
+      CORE_PEER_LOCALMSPID: Org1MSP
+      CORE_PEER_MSPCONFIGPATH: /data/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/msp
+      CORE_PEER_TLS_ENABLED: "true"
+      CORE_PEER_TLS_CERT_FILE: /data/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /data/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /data/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt
+      CORE_VM_ENDPOINT: ""
+  build:
+    image: golang:1.24@sha256:d2d2bc1c84f7e60d7d2438a3836ae7d0c847f4888464e7ec9ba3a1339a1ee804
+    working_dir: /src
+    volumes: ["../:/src:ro", binaries:/out, mods:/go/pkg/mod, cache:/root/.cache/go-build]
+    command: ["sh","-ec","go build -o /out/cc ./chaincode && go build -o /out/http ./cmd/gateway"]
+    environment: {CGO_ENABLED: "0"}
+  chaincode:
+    image: golang:1.24@sha256:d2d2bc1c84f7e60d7d2438a3836ae7d0c847f4888464e7ec9ba3a1339a1ee804
+    volumes: [binaries:/out:ro, package:/package:ro]
+    command: ["sh","-ec","export CHAINCODE_ID=$$(cat /package/id); exec /out/cc"]
+  gateway:
+    image: golang:1.24@sha256:d2d2bc1c84f7e60d7d2438a3836ae7d0c847f4888464e7ec9ba3a1339a1ee804
+    volumes: [binaries:/out:ro, client:/client:ro]
+    ports: ["127.0.0.1:8081:8081"]
+    command: ["/out/http"]
+    environment:
+      TRACERAG_GATEWAY_TOKEN: ${TRACERAG_GATEWAY_TOKEN:?Set a local gateway token}
+      TRACERAG_LISTEN: ":8081"
+      FABRIC_CHANNEL: tracerag
+      FABRIC_CHAINCODE: tracerag
+      FABRIC_MSP_ID: Org1MSP
+      FABRIC_PEER_ENDPOINT: peer0.org1.example.com:7051
+      FABRIC_TLS_CERT_PATH: /client/ca.crt
+      FABRIC_CERT_PATH: /client/user.crt
+      FABRIC_KEY_PATH: /client/user.key
+volumes:
+  package:
+  material:
+  client:
+  binaries:
+  orderer:
+  peer:
+  mods:
+    name: tracerag-mod
+    external: true
+  cache:
+    name: tracerag-build
+    external: true
