@@ -24,6 +24,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Unexpected server failure (INTERNAL_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -86,6 +96,16 @@
           },
           "409": {
             "description": "Version precondition or idempotency conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure (INTERNAL_ERROR).",
             "content": {
               "application/json": {
                 "schema": {
@@ -190,6 +210,16 @@
               }
             }
           },
+          "500": {
+            "description": "Unexpected server failure (INTERNAL_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
+          },
           "501": {
             "description": "Contract entry point is a scaffold.",
             "content": {
@@ -258,6 +288,16 @@
               }
             }
           },
+          "500": {
+            "description": "Unexpected server failure (INTERNAL_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
+          },
           "501": {
             "description": "Contract entry point is a scaffold.",
             "content": {
@@ -317,6 +357,16 @@
               }
             }
           },
+          "500": {
+            "description": "Unexpected server failure (INTERNAL_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
+          },
           "501": {
             "description": "Contract entry point is a scaffold.",
             "content": {
@@ -367,6 +417,16 @@
           },
           "400": {
             "description": "Invalid request or revision outside the available ledger range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure (INTERNAL_ERROR).",
             "content": {
               "application/json": {
                 "schema": {

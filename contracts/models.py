@@ -6,6 +6,17 @@ from typing import Literal, Protocol, Sequence
 
 
 Mode = Literal["fabric", "mock"]
+ErrorCode = Literal[
+    "INVALID_REQUEST", "UNAUTHORIZED", "NOT_FOUND", "VERSION_CONFLICT",
+    "OPERATION_CONFLICT", "NOT_IMPLEMENTED", "DEPENDENCY_UNAVAILABLE",
+    "COMMIT_UNKNOWN", "INTERNAL_ERROR",
+]
+
+
+@dataclass(frozen=True)
+class ErrorResponse:
+    code: ErrorCode
+    message: str
 
 
 @dataclass(frozen=True)

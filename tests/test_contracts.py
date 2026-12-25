@@ -7,6 +7,7 @@ import re
 import unittest
 from dataclasses import fields
 from pathlib import Path
+from typing import get_args
 
 from jsonschema import Draft202012Validator, ValidationError
 
@@ -93,6 +94,22 @@ class ContractTests(unittest.TestCase):
                 {field.name for field in fields(getattr(models, name))},
                 set(self.definitions["$defs"][name]["properties"]),
             )
+
+    def test_internal_error_matches_schema_and_every_public_route(self):
+        error_schema = self.definitions["$defs"]["Error"]
+        self.assertEqual(
+            set(get_args(models.ErrorCode)),
+            set(error_schema["properties"]["code"]["enum"]),
+        )
+        self.assertEqual(
+            {field.name for field in fields(models.ErrorResponse)},
+            set(error_schema["properties"]),
+        )
+        response = models.ErrorResponse("INTERNAL_ERROR", "An unexpected server error occurred.")
+        payload = {"code": response.code, "message": response.message}
+        for operations in self.public_api["paths"].values():
+            for operation in operations.values():
+                self.assert_wire_schema(operation["responses"]["500"], payload)
 
     def test_frontend_fixtures_cover_public_api(self):
         expected = set()
