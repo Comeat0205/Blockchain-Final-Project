@@ -15,15 +15,21 @@ from .mock_ledger import MockLedgerGateway
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
-def create_mock_app() -> FastAPI:
+def load_local_settings() -> tuple[HippoRagConfig, Path]:
     settings = Path(
         os.environ.get("TRACERAG_HIPPO_CONFIG", PROJECT_ROOT / "infrastructure/hipporag.example.json")
     )
+    config = HippoRagConfig(**json.loads(settings.read_text(encoding="utf-8")))
+    return config, Path(os.environ.get("TRACERAG_RUNTIME_DIR", PROJECT_ROOT / "runtime"))
+
+
+def create_mock_app() -> FastAPI:
+    config, runtime_dir = load_local_settings()
     return create_app(
         indexer=MockIndexer(),
         retrieval=MockRetrieval(),
         ledger=MockLedgerGateway(),
-        config=HippoRagConfig(**json.loads(settings.read_text(encoding="utf-8"))),
-        runtime_dir=Path(os.environ.get("TRACERAG_RUNTIME_DIR", PROJECT_ROOT / "runtime")),
+        config=config,
+        runtime_dir=runtime_dir,
         mode="mock",
     )
