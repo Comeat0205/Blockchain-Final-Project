@@ -1,0 +1,39 @@
+{
+  "doc_id": "course-notice",
+  "operations": [
+    {
+      "kind": "publish",
+      "payload": {
+        "operation_id": "fixture-publish-v1",
+        "expected_version": null,
+        "content": "课程实验提交窗口为周五。",
+        "source": {
+          "title": "课程通知（模拟数据）",
+          "uri": "urn:tracerag:fixture:course-notice"
+        },
+        "depends_on": []
+      }
+    },
+    {
+      "kind": "update",
+      "payload": {
+        "operation_id": "fixture-update-v2",
+        "expected_version": 1,
+        "content": "课程实验提交窗口为周日。",
+        "source": {
+          "title": "课程通知（模拟数据）",
+          "uri": "urn:tracerag:fixture:course-notice"
+        },
+        "depends_on": []
+      }
+    },
+    {
+      "kind": "revoke",
+      "version": 2,
+      "payload": {
+        "operation_id": "fixture-revoke-v2",
+        "reason": "模拟撤销课程通知"
+      }
+    }
+  ]
+}

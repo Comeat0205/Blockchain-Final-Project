@@ -1,0 +1,8 @@
+{
+  "upstream_revision": "d5c8329422e0a0b834a15874545cb6a74b4f9b26",
+  "parser_version": "utf8-v1",
+  "llm_model": "gpt-4o-mini",
+  "embedding_model": "text-embedding-3-small",
+  "llm_base_url": null,
+  "embedding_base_url": null
+}

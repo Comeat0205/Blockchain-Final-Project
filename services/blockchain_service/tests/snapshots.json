@@ -1,0 +1,57 @@
+{
+  "mode": "mock",
+  "snapshots": [
+    {
+      "mode": "mock",
+      "ledger_revision": 0,
+      "records": []
+    },
+    {
+      "mode": "mock",
+      "ledger_revision": 1,
+      "records": [
+        {
+          "key": {
+            "doc_id": "course-notice",
+            "version": 1
+          },
+          "content_hash": "48d35c2d28bcf82f7ef5a194cd79046099441e96fb9301481bed16aad57fe88c",
+          "source": {
+            "title": "课程通知（模拟数据）",
+            "uri": "urn:tracerag:fixture:course-notice"
+          },
+          "previous_version": null,
+          "depends_on": [],
+          "published_revision": 1,
+          "publication_tx_id": null
+        }
+      ]
+    },
+    {
+      "mode": "mock",
+      "ledger_revision": 2,
+      "records": [
+        {
+          "key": {
+            "doc_id": "course-notice",
+            "version": 2
+          },
+          "content_hash": "a706c5f1d37df37ebffc31d412755d11029690e85ce33fa462793ac59bf463ba",
+          "source": {
+            "title": "课程通知（模拟数据）",
+            "uri": "urn:tracerag:fixture:course-notice"
+          },
+          "previous_version": 1,
+          "depends_on": [],
+          "published_revision": 2,
+          "publication_tx_id": null
+        }
+      ]
+    },
+    {
+      "mode": "mock",
+      "ledger_revision": 3,
+      "records": []
+    }
+  ]
+}
