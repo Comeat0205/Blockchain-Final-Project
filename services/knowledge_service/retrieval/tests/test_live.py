@@ -8,7 +8,7 @@ from time import monotonic, sleep
 import pytest
 
 from contracts.models import HippoRagConfig
-from services.knowledge_service.retrieval import backend
+from services.knowledge_service.retrieval.strategy import Retrieval
 
 ROOT = Path(__file__).resolve().parents[4]
 MODE = os.getenv("TRACERAG_C_LIVE", "")
@@ -20,7 +20,7 @@ def exercise(tmp_path, config, indexer):
     from apps.backend.mock_ledger import MockLedgerGateway
 
     samples = json.loads((ROOT / "datasets/samples/documents.json").read_text("utf-8"))
-    app = create_app(indexer=indexer, retrieval=backend, ledger=MockLedgerGateway(),
+    app = create_app(indexer=indexer, retrieval=Retrieval(config), ledger=MockLedgerGateway(),
                      config=config, runtime_dir=tmp_path, mode="mock")
     with TestClient(app) as session:
         for version, day in [(1, "周五"), (2, "周日")]:

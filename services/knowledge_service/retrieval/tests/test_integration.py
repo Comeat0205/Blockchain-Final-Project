@@ -18,6 +18,7 @@ from apps.backend.tests.test_gateway_client import SimulatedWire, _TOKEN
 from services.knowledge_service.indexing import api as indexing
 from services.knowledge_service.indexing.tests.test_load_index import BAILIAN_CONFIG, mocked_runtime
 from services.knowledge_service.retrieval import backend, client
+from services.knowledge_service.retrieval.strategy import EXTRACT, Retrieval
 
 ROOT = Path(__file__).resolve().parents[4]
 NOTICE = "/api/v1/documents/course-notice/versions"
@@ -27,13 +28,15 @@ OPS = json.loads((ROOT / "datasets/samples/documents.json").read_text("utf-8"))[
 
 @pytest.fixture
 def service(tmp_path, mocked_runtime, request):
-    wire = getattr(request, "param", False)
+    variant = getattr(request, "param", False)
+    wire = variant is True
+    retrieval = Retrieval(BAILIAN_CONFIG) if variant == "full" else backend
     ledger = FabricLedgerGateway(
         "http://127.0.0.1:8081", _TOKEN, transport=httpx.MockTransport(SimulatedWire()),
     ) if wire else MockLedgerGateway()
     try:
         app = create_app(
-            indexer=indexing, retrieval=backend, ledger=ledger, config=BAILIAN_CONFIG,
+            indexer=indexing, retrieval=retrieval, ledger=ledger, config=BAILIAN_CONFIG,
             runtime_dir=tmp_path, mode="fabric" if wire else "mock",
         )
         with TestClient(app) as session:
@@ -152,7 +155,38 @@ def test_smoke_harness_offline(use_b, tmp_path, mocked_runtime, monkeypatch):
         body = json.loads(user)
         if "answer" in body:
             return '{"supported":true}'
+        if system == EXTRACT:
+            return json.dumps({"kind": "other"})
         return reply(body["evidence"][0]["text"], body["evidence"])
 
     monkeypatch.setattr(client, "complete", completion)
     exercise(tmp_path, BAILIAN_CONFIG, indexing if use_b else MockIndexer())
+
+
+@pytest.mark.parametrize("service", ["full"], indirect=True)
+def test_full_recovery_with_verified_sources(service, monkeypatch):
+    review = Mock(return_value='{"supported":true}')
+    monkeypatch.setattr(client, "complete", review)
+    question = "区块链课程负责学院的办公室在哪里？"
+
+    def publish(doc, text):
+        payload = dict(OPS[0]["payload"], content=text, operation_id=f"add-{doc}")
+        result = service.post(f"/api/v1/documents/{doc}/versions", json=payload)
+        assert result.status_code == 201
+
+    publish("a", "区块链课程由软件学院负责。")
+    publish("b", "计算机学院办公室位于B楼。")
+    publish("c", "软件学院办公室位于A楼。")
+    original = query(service, question=question, k=2)
+    assert original["answer"] == "A楼[1][2]"
+    assert [c["ref"]["key"]["doc_id"] for c in original["citations"]] == ["a", "c"]
+    assert query(service, question=question, k=1)["status"] == "insufficient_evidence"
+    assert service.post("/api/v1/documents/a/versions/1/revoke",
+                        json=OPS[2]["payload"]).status_code == 200
+    assert query(service, question=question, k=2)["status"] == "insufficient_evidence"
+    publish("d", "区块链课程由软件学院负责。")
+    recovered = query(service, question=question, k=2)
+    assert recovered["answer"] == original["answer"]
+    assert [c["ref"]["key"]["doc_id"] for c in recovered["citations"]] == ["d", "c"]
+    assert query(service, 3, question, k=2) == original
+    assert review.call_count == 3
