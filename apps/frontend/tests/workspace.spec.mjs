@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { createHash } from "node:crypto";
 
 test("demo navigation, historical answers, evidence, revoke and narrow viewport", async ({
   page,
@@ -15,6 +16,16 @@ test("demo navigation, historical answers, evidence, revoke and narrow viewport"
   await page.getByRole("button", { name: "应用" }).click();
   await page.locator(".relations button").first().click();
   await expect(page.locator("#proof")).toContainText("course-notice:v1");
+  await page.getByLabel("节点标签").fill("周日");
+  await expect(page.locator("#map")).toContainText("没有关系");
+  await expect(page.locator("#proof .evidence")).toHaveCount(0);
+  await page.getByLabel("节点标签").fill("周五");
+  await page.getByLabel("关系谓词").fill("不存在");
+  await expect(page.locator(".relations button")).toHaveCount(0);
+  await page.getByLabel("关系谓词").fill("提交");
+  await expect(page.locator(".relations button")).toContainText(
+    "课程实验 → 提交窗口 → 周五",
+  );
   await page.getByRole("button", { name: "放大" }).click();
   await page.getByRole("link", { name: "智能问答" }).click();
   await page.getByLabel("问题", { exact: true }).fill("实验在哪天提交？");
@@ -46,6 +57,9 @@ test("create, update and revoke through the editor", async ({ page }) => {
   await page.getByLabel("正文（UTF-8）").fill("样本文本");
   await page.locator("dialog #submit").click();
   await expect(page.locator("#history")).toContainText("发布 V1");
+  await expect(page.locator("#history .event code")).toHaveText(
+    createHash("sha256").update("样本文本").digest("hex"),
+  );
   await page.locator("#edit").click();
   await page.getByLabel("正文（UTF-8）").fill("更新文本");
   await page.locator("dialog #submit").click();

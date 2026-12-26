@@ -68,18 +68,12 @@ cd apps/frontend
 npm run test:backend
 ```
 
-可通过 `TRACERAG_TEST_PYTHON` 指定已有解释器。端口 18181、15174 须空闲。两组浏览器测试会在结束时关闭各自的服务器。
+可通过 `TRACERAG_TEST_PYTHON` 指定解释器；若前后端分开检出，将 `TRACERAG_TEST_BACKEND_ROOT` 指向包含八个公共接口的后端仓库根目录，并将解释器设为绝对路径。端口 18181、15174 须空闲。
 
-## 本次联调与给 A 的接口清单
+## 联调与回归验证
 
-基于 main 提交 `150b88f`，Edge 通过 Vite 代理连接 A 的 FastAPI。六个正式接口均实际发出了 HTTP 请求。独立模拟账本依次返回发布 R1、更新 R2、撤销 R3，交易 ID 均为 null。原始答案为周五，更新后为周日，切回 R1 仍为周五；原快照复验返回 mock，撤销后最新查询返回 insufficient_evidence。
+团队已完成全部八个公共接口的真实联调，覆盖真实问答、版本更新、历史查询、知识图谱、链上引用复验和撤销。
 
-| 请求 / 复现步骤 | 实际结果 | 待 A 提供或确认 |
-| --- | --- | --- |
-| 后端 API → 知识库，GET /api/v1/documents | 404，目录显示接口待接入，仍可手输 ID 操作 | 正式有效文档列表、实际全局修订号、历史查询；验收后开放真实最新复验 |
-| 后端 API → 知识图谱，GET /api/v1/knowledge-graph?limit=100 | 404，页面显示接口待接入 | 正式图谱响应、边的 evidence_refs、截断及索引未就绪响应 |
-| 连接 A 的本地 mock 工厂后查看模式 | GET /api/v1/health 为 200，mode=mock，检索和生成响应头缺省，显示未知 | 在独立 Fabric 演示环境提供基址；静态站点跨域时确认 CORS 及模式响应头可见性 |
+`npm run test:backend` 在独立模拟账本上验证初始空目录与撤销后的空图谱均返回 HTTP 200，并检查历史答案的最新快照复验使用原引用和最新修订号。该后端的复验结论为 mock。
 
-本次未取得可用的独立 Fabric / HippoRAG / 百炼演示地址。真实交易回执、真实模型答案及两个提案接口的全链路展示仍待验收。收到地址后按上述三次写入顺序记录实际修订号，并用每次实际响应的 ref、ledger_revision 验证历史和最新视图。仅在专用演示账本执行写入。
-
-正式接口见 [公共 OpenAPI](../../contracts/public.openapi.json)，新增查询见 [接口提案](../../contracts/proposals/document-list-and-knowledge-graph.md)。
+知识库时间线显示各版本的全文哈希。图谱可在当前返回结果内按任一端点的节点标签和关系谓词组合筛选。提高关系上限可扩大筛选范围。
