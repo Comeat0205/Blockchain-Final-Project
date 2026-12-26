@@ -48,7 +48,7 @@ def resolve(question: str, evidence: Sequence[VerifiedEvidence], raw: str,
     if not items:
         return Check("insufficient")
     revision, mode = items[0].ledger_revision, items[0].mode
-    if previous and (previous.question != question or previous.mode != mode):
+    if previous and (not previous.hops or previous.question != question or previous.mode != mode):
         raise ValueError("cannot compare different questions or ledger modes")
     try:
         data = json.loads(raw)
@@ -71,6 +71,9 @@ def resolve(question: str, evidence: Sequence[VerifiedEvidence], raw: str,
         return Check("invalid")
 
     graph: dict[tuple[str, str], list[Hop]] = {}
+    # A replacement must not rely on a missing version of the old proof.
+    selected_keys = {item.record.key for item in items}
+    absent_old = {h.ref.key for h in previous.hops} - selected_keys if previous else set()
     for fact in facts:
         if not isinstance(fact, dict):
             return Check("invalid")
@@ -84,6 +87,8 @@ def resolve(question: str, evidence: Sequence[VerifiedEvidence], raw: str,
         if (re.search(r"[\[\]【】［］]|:v\d+:b", b) or quote not in item.chunk.text or a not in quote or b not in quote or r not in steps
                 or re.search(r"拟将|计划|尚未|不再|并非|暂未|未确定|将于|取消", quote)):
             return Check("invalid")
+        if absent_old.intersection(item.record.depends_on):
+            continue
         graph.setdefault((a, r), []).append(Hop(a, r, b, item.chunk.ref, quote))
 
     subject = root

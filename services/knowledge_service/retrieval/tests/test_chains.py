@@ -77,3 +77,32 @@ def test_choose_one_source_covering_both_hops(monkeypatch):
     result = Retrieval(CONFIG).generate_answer(
         Q, [verified("a", A), verified("b", B), both], CONFIG, max_citations=1)
     assert result.cited_chunk_ids == (both.chunk.ref.chunk_id,)
+
+
+def test_dependent_copy_cannot_replace_missing_old_proof():
+    old = check([verified("a", A), verified("b", B)]).path
+    copied = verified("d", A, revision=5)
+    dependent = replace(copied, record=replace(copied.record, depends_on=(old.hops[0].ref.key,)))
+    assert check([dependent, verified("b", B, revision=5)], old).status == "insufficient"
+
+
+@pytest.mark.parametrize("mode", ["baseline", "mmr", "coverage", "verify", "full"])
+def test_mode_selection_preserves_single_hop(mode, monkeypatch):
+    from services.knowledge_service.retrieval.tests.test_generation import response
+    replies = [response("周五", (1, "周五")), YES]
+    if mode in {"verify", "full"}:
+        replies.insert(0, '{"kind":"other"}')
+    monkeypatch.setattr(client, "complete", Mock(side_effect=replies))
+    result = Retrieval(CONFIG, mode).generate_answer("什么时候交？", [verified("a", "周五")], CONFIG)
+    assert result.text == "周五[1]"
+
+
+def test_recovery_review_never_sends_old_text(monkeypatch):
+    old = check([verified("a", A), verified("b", B)]).path
+    review = Mock(return_value=YES)
+    monkeypatch.setattr(client, "complete", review)
+    result = Retrieval(CONFIG).audit(Q, [verified("a", "区块链课程改由计算机学院负责。", 2, 5),
+                                        verified("c", C, revision=5)], old)
+    assert result.status == "changed"
+    assert "软件学院" not in review.call_args.args[2]
+    assert "a:v1" not in review.call_args.args[2]
