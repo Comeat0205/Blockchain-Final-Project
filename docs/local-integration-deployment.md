@@ -32,7 +32,9 @@ if (!(Test-Path 'runtime/hipporag.bailian.json')) {
 }
 ```
 
-在本地 JSON 填写百炼工作空间的兼容端点。模型沿用 `qwen-flash` 和 `qwen3.7-text-embedding`，详见 [后端说明](../apps/backend/README.md)。启动脚本默认读取 `runtime/hipporag.bailian.json`，也可通过 `-ModelConfig` 指定其他本地配置，通过 `-Python` 指定其他已配置的解释器。正式实验应记录实际使用的模型、分块和检索参数。
+在本地 JSON 填写百炼工作空间的兼容端点。演示示例使用 `qwen-flash` 和 `qwen3.7-text-embedding`，详见[后端说明](../apps/backend/README.md)。启动脚本默认读取 `runtime/hipporag.bailian.json`，也可通过 `-ModelConfig` 指定其他本地配置，通过 `-Python` 指定其他已配置的解释器。
+
+F 的已验收正式运行在独立 Eval 上使用 `qwen3.8-flash` 和 `qwen3.7-text-embedding`，具体提交、分块和检索参数见[正式实验验收](final-acceptance.md#正式对照实验)。需要复现时，为 Eval 单独指定授权的模型配置，并核对端点、账本初始状态和缓存身份。实际修订号以本次运行的回执为准。
 
 从仓库根目录打开两个 PowerShell 窗口，分别启动一套环境。在每个需要真实 AI 的窗口设置百炼密钥。
 
