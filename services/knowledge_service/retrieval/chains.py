@@ -41,6 +41,36 @@ class Check:
     missing: str = ""
 
 
+def _align_root(root: str, relation: str, facts: list) -> str:
+    """Separate a duplicated first relation only when the quote supports the split."""
+    if not root.endswith(relation):
+        return root
+    entity = root.removesuffix(relation).removesuffix("的").strip()
+    if not entity:
+        return root
+
+    repairs = []
+    supported = False
+    for fact in facts:
+        if not isinstance(fact, dict) or fact.get("relation") != relation:
+            continue
+        subject, quote = fact.get("subject"), fact.get("quote")
+        if not isinstance(quote, str):
+            continue
+        if subject == entity and entity in quote:
+            supported = True
+        elif subject == root:
+            # Preserve an explicitly quoted full name. For a merged subject,
+            # require a grammatical boundary, never just a shared prefix.
+            if root in quote or not quote.startswith((entity + "由", entity + "是", entity + "为")):
+                return root
+            repairs.append(fact)
+
+    for fact in repairs:
+        fact["subject"] = entity
+    return entity if supported or repairs else root
+
+
 def resolve(question: str, evidence: Sequence[VerifiedEvidence], raw: str,
             previous: Path | None = None, limit: int = 20) -> Check:
     """Resolve a functional relation sequence. Multiple targets mean ambiguity."""
@@ -66,6 +96,7 @@ def resolve(question: str, evidence: Sequence[VerifiedEvidence], raw: str,
             or not all(isinstance(x, str) and x.strip() for x in steps)
             or not isinstance(facts, list) or len(facts) > 200):
         return Check("invalid")
+    root = _align_root(root, steps[0], facts)
     if previous and (previous.hops[0].subject != root or
                      [h.relation for h in previous.hops] != steps):
         return Check("invalid")
