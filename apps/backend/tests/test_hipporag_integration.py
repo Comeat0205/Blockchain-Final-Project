@@ -304,3 +304,85 @@ def test_full_acceptance_harness_offline(hybrid, monkeypatch, tmp_path):
     app = make_app(create_full_app)
     with TestClient(app) as client:
         exercise(client, app, tmp_path, 0, ("notice", "owner", "office"))
+
+
+def test_graph_reads_versioned_facts_with_all_verified_sources(hybrid, tmp_path, monkeypatch):
+    make_app, builds = hybrid
+    app = make_app()
+    graph = "/api/v1/knowledge-graph"
+    with TestClient(app) as client:
+        r1 = publish(client, 1, V1)
+        assert client.get(graph).status_code == 503
+        ready(client)
+        first = client.get(graph).json()
+        assert first["ledger_revision"] == r1 and len(first["edges"]) == 1
+        first_edge = first["edges"][0]
+
+        for name, text in (("duplicate", V1), ("other", V2)):
+            response = client.post(f"/api/v1/documents/{name}/versions", json={
+                "operation_id": name, "expected_version": None, "content": text,
+                "source": {"title": name, "uri": None}, "depends_on": [],
+            })
+            assert response.status_code == 201, response.text
+        ready(client)
+        assert len(builds) == 2
+
+        def must_not_open(*args, **kwargs):
+            pytest.fail("Graph read opened the model runtime or started an index build")
+
+        monkeypatch.setattr("services.knowledge_service.indexing.loader.open_hipporag_index", must_not_open)
+        monkeypatch.setattr(app.state.indexer, "build_index", must_not_open)
+        current = client.get(graph)
+        assert current.headers["x-tracerag-knowledge-mode"] == "hipporag"
+        assert current.status_code == 200
+        latest = current.json()
+        assert latest["mode"] == "fabric" and latest["ledger_revision"] == 3
+        assert len(latest["edges"]) == 2 and not latest["truncated"]
+        assert client.get(graph, params={"as_of_revision": r1}).json() == first
+        one = client.get(graph, params={"limit": 1}).json()
+        assert one["edges"] == latest["edges"][:1] and one["truncated"]
+        assert {node["node_id"] for node in one["nodes"]} == {
+            one["edges"][0]["source_node_id"], one["edges"][0]["target_node_id"],
+        }
+        filtered = client.get(graph, params={"doc_id": "duplicate", "limit": 500}).json()
+        edge, = filtered["edges"]
+        assert edge["edge_id"] == first_edge["edge_id"] and not filtered["truncated"]
+        assert {ref["key"]["doc_id"] for ref in edge["evidence_refs"]} == {"course-notice", "duplicate"}
+        for ref in edge["evidence_refs"]:
+            result = client.post("/api/v1/citations/verify", json={"ref": ref, "ledger_revision": 3})
+            assert result.status_code == 200 and result.json()["verdict"] == "verified"
+
+        raw = tmp_path / "documents" / sha256(V1.encode()).hexdigest()
+        raw.write_bytes(b"tampered bytes")
+        assert client.get(graph, params={"doc_id": "duplicate"}).json()["edges"] == []
+        assert len(client.get(graph).json()["edges"]) == 1
+        raw.unlink()
+        assert client.get(graph, params={"doc_id": "duplicate"}).status_code == 503
+
+
+@pytest.mark.parametrize("damage", ("map", "fact", "manifest", "missing"))
+def test_graph_returns_dependency_error_for_corrupt_artifacts(hybrid, tmp_path, damage):
+    make_app, builds = hybrid
+    app = make_app()
+    with TestClient(app) as client:
+        publish(client, 1, V1)
+        ready(client)
+        directory = view_dir(tmp_path, app.state.config, 1, V1)
+        if damage == "map":
+            (directory / "source_map.json").write_text("invalid json", encoding="utf-8")
+        elif damage == "fact":
+            path = directory / "fact_sources.json"
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            payload["facts"][0]["sources"][0]["start_byte"] = 1
+            path.write_text(json.dumps(payload), encoding="utf-8")
+        elif damage == "manifest":
+            path = directory / "manifest.json"
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            payload["index_id"] = "wrong-view"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+        else:
+            (directory / "fact_sources.json").unlink()
+        for _ in range(2):
+            result = client.get("/api/v1/knowledge-graph")
+            assert result.status_code == 503 and result.json()["code"] == "DEPENDENCY_UNAVAILABLE"
+        assert len(builds) == 1

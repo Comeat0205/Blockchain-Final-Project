@@ -7,10 +7,12 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Lock
+from typing import Callable, Protocol, TypeVar
 
-from contracts.models import HippoRagConfig, LedgerSnapshot, SharedIndex, VersionDigest
+from contracts.models import HippoRagConfig, IndexManifest, LedgerSnapshot, SharedIndex, VersionDigest
 
 from .errors import ApiError
+from .graph import GraphView
 from .ports import SnapshotIndexer
 from .storage import DocumentStore
 
@@ -22,7 +24,15 @@ def version_order(version: VersionDigest) -> tuple[str, int]:
     return version.key.doc_id, version.key.version
 
 
-def _check_view(index: SharedIndex, index_id: str, versions: tuple[VersionDigest, ...]) -> None:
+class _ManifestView(Protocol):
+    @property
+    def manifest(self) -> IndexManifest: ...
+
+
+View = TypeVar("View", bound=_ManifestView)
+
+
+def _check_view(index: _ManifestView, index_id: str, versions: tuple[VersionDigest, ...]) -> None:
     manifest = index.manifest
     if (
         manifest.index_id != index_id
@@ -48,6 +58,18 @@ class SnapshotIndexes:
         self._executor.shutdown(wait=True, cancel_futures=True)
 
     def get(self, snapshot: LedgerSnapshot) -> SharedIndex:
+        return self._get_view(snapshot, self.indexer.load_index)
+
+    def get_graph(self, snapshot: LedgerSnapshot) -> GraphView:
+        loader = getattr(self.indexer, "load_graph", None)
+        if loader is None:
+            raise ApiError(503, "DEPENDENCY_UNAVAILABLE", "Graph view is unavailable.")
+        return self._get_view(snapshot, loader, rebuild_invalid=False)
+
+    def _get_view(
+        self, snapshot: LedgerSnapshot, load: Callable[[Path, HippoRagConfig], View], *,
+        rebuild_invalid: bool = True,
+    ) -> View:
         versions = tuple(sorted(
             (VersionDigest(record.key, record.content_hash) for record in snapshot.records),
             key=version_order,
@@ -67,11 +89,12 @@ class SnapshotIndexes:
                 del self._builds[index_id]
             if path.is_dir():
                 try:
-                    index = self.indexer.load_index(path, self.config)
+                    index = load(path, self.config)
                     _check_view(index, index_id, versions)
                     return index
                 except (OSError, ValueError):
-                    pass
+                    if not rebuild_invalid:
+                        raise ApiError(503, "DEPENDENCY_UNAVAILABLE", "Graph view is unavailable.") from None
             self._builds[index_id] = self._executor.submit(self._build, path, versions)
         raise ApiError(503, "DEPENDENCY_UNAVAILABLE", "Index view is not ready.")
 

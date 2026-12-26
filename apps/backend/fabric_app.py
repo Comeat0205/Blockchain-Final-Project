@@ -12,7 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from contracts.models import AnswerDraft, HippoRagConfig, VerifiedEvidence
 
-from .app import HEALTH_PATH, QUERY_PATH, create_app
+from .app import GRAPH_PATH, HEALTH_PATH, QUERY_PATH, create_app
 from .gateway_client import FabricLedgerGateway
 from .mock_app import load_local_settings
 from .mock_knowledge import MockIndexer, MockRetrieval
@@ -73,8 +73,9 @@ def create_fabric_backend(
     @app.middleware("http")
     async def label_knowledge_modes(request: Request, call_next):
         response = await call_next(request)
-        if request.url.path in (HEALTH_PATH, QUERY_PATH):
+        if request.url.path in (HEALTH_PATH, QUERY_PATH, GRAPH_PATH):
             response.headers["X-TraceRAG-Knowledge-Mode"] = retrieval_mode
+        if request.url.path in (HEALTH_PATH, QUERY_PATH):
             response.headers["X-TraceRAG-Retrieval-Mode"] = retrieval_mode
             response.headers["X-TraceRAG-Generation-Mode"] = generation_mode
         return response

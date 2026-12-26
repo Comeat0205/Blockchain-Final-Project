@@ -64,7 +64,7 @@ class ContractTests(unittest.TestCase):
                         {item["name"] for item in parameters if item["in"] == "path"},
                     )
                     for parameter in parameters:
-                        self.assertTrue(parameter["required"])
+                        self.assertEqual(parameter.get("required", False), parameter["in"] == "path")
                         self.assertIn(
                             parameter["schema"]["$ref"].split("/")[-1],
                             self.definitions["$defs"],
@@ -89,6 +89,7 @@ class ContractTests(unittest.TestCase):
         for name in (
             "VersionKey", "Source", "VersionRecord", "VersionEvent", "LedgerSnapshot",
             "EvidenceRef", "WriteResponse", "HistoryResponse",
+            "DocumentListResponse", "GraphNode", "GraphEdge", "KnowledgeGraphResponse",
         ):
             self.assertEqual(
                 {field.name for field in fields(getattr(models, name))},
@@ -133,6 +134,32 @@ class ContractTests(unittest.TestCase):
             self.assert_schema("VerifyResponse", {**verify, "verdict": "verified"})
         with self.assertRaises(ValidationError):
             self.assert_schema("VerifyResponse", {**verify, "mode": "fabric", "verdict": "rejected"})
+
+    def test_snapshot_read_fixtures_agree_with_sample_history_and_query_refs(self):
+        routes = self.mock["responses"]
+        alternatives = self.mock["alternatives"]
+        history = routes[f"GET /api/v1/documents/{self.sample['doc_id']}/history"]["events"]
+        for revision, docs, graph, answer in (
+            (1, alternatives["documents_at_revision_1"], alternatives["graph_at_revision_1"],
+             alternatives["query_at_revision_1"]),
+            (2, routes["GET /api/v1/documents"], routes["GET /api/v1/knowledge-graph"],
+             routes["POST /api/v1/query"]),
+            (3, alternatives["documents_at_revision_3"], alternatives["graph_at_revision_3"],
+             alternatives["query_at_revision_3"]),
+        ):
+            self.assert_schema("DocumentListResponse", docs)
+            self.assert_schema("KnowledgeGraphResponse", graph)
+            self.assertEqual(docs["ledger_revision"], revision)
+            self.assertEqual(graph["ledger_revision"], revision)
+            self.assertEqual(docs["items"], [history[revision - 1]["record"]] if revision < 3 else [])
+            self.assertEqual(
+                [ref for edge in graph["edges"] for ref in edge["evidence_refs"]],
+                [citation["ref"] for citation in answer["citations"]],
+            )
+            self.assertEqual(
+                {node["node_id"] for node in graph["nodes"]},
+                {edge[key] for edge in graph["edges"] for key in ("source_node_id", "target_node_id")},
+            )
 
     def test_sample_versions_and_evidence_integrity(self):
         document_id = self.sample["doc_id"]

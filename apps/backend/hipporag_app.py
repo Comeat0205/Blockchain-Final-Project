@@ -13,6 +13,7 @@ from services.knowledge_service.indexing import api as indexing
 from .bailian_config import bailian_api_key, load_bailian_settings
 from .errors import ApiError
 from .fabric_app import create_fabric_backend
+from .graph import load_hipporag_graph
 
 
 class _RankedView:
@@ -40,6 +41,7 @@ class HippoRAGIndexer:
     compute_index_id = staticmethod(indexing.compute_index_id)
     parse_document = staticmethod(indexing.parse_document)
     build_index = staticmethod(indexing.build_index)
+    load_graph = staticmethod(load_hipporag_graph)
 
     def __init__(self) -> None:
         from hipporag.utils.state_utils import StateConsistencyError

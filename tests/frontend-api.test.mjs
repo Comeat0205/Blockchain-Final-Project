@@ -8,7 +8,7 @@ const { responses, alternatives } = JSON.parse(
 );
 const docId = "course-notice";
 
-test("E can use every public API method with fixtures and no network", async () => {
+test("E can use the existing API client methods with fixtures and no network", async () => {
   const api = createApi({ fixture: responses });
   assert.equal((await api.health()).mode, "mock");
   assert.equal((await api.publish(docId, {})).event.kind, "update");

@@ -3,10 +3,14 @@
 from dataclasses import asdict
 from typing import Callable, TypeVar
 
-from contracts.models import EvidenceRef, HippoRagConfig, LedgerGateway, LedgerSnapshot, Mode, VerifiedEvidence
+from contracts.models import (
+    DocumentListResponse, EvidenceRef, HippoRagConfig, KnowledgeGraphResponse, LedgerGateway,
+    LedgerSnapshot, Mode, VerifiedEvidence,
+)
 
 from .errors import ApiError
 from .evidence import EvidenceVerifier
+from .graph import project_graph
 from .indexes import SnapshotIndexes
 from .ports import CitationGenerator
 from .storage import DocumentStore
@@ -43,6 +47,22 @@ class Workflow:
         if snapshot.mode != self.mode or (requested is not None and requested != snapshot.ledger_revision):
             raise ApiError(503, "DEPENDENCY_UNAVAILABLE", "Ledger provider returned an inconsistent snapshot.")
         return snapshot
+
+    def list_documents(self, revision: int | None) -> DocumentListResponse:
+        snapshot = self._snapshot(revision)
+        items = tuple(sorted(snapshot.records, key=lambda record: record.key.doc_id))
+        return DocumentListResponse(snapshot.mode, snapshot.ledger_revision, items)
+
+    def knowledge_graph(
+        self, revision: int | None, *, doc_id: str | None, limit: int,
+    ) -> KnowledgeGraphResponse:
+        snapshot = self._snapshot(revision)
+        if not snapshot.records or (doc_id is not None and not any(
+            record.key.doc_id == doc_id for record in snapshot.records
+        )):
+            return KnowledgeGraphResponse(snapshot.mode, snapshot.ledger_revision, (), (), False)
+        view = self.indexes.get_graph(snapshot)
+        return project_graph(snapshot, view, EvidenceVerifier(self.store, snapshot), doc_id=doc_id, limit=limit)
 
     def query(self, question: str, *, revision: int | None, top_k: int) -> dict:
         snapshot = self._snapshot(revision)

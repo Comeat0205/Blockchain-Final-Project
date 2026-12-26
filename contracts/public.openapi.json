@@ -38,6 +38,65 @@
         }
       }
     },
+    "/api/v1/documents": {
+      "get": {
+        "operationId": "listDocuments",
+        "summary": "List one active version per document, sorted by document ID",
+        "parameters": [
+          {
+            "name": "as_of_revision",
+            "in": "query",
+            "required": false,
+            "description": "Omit to use the latest committed ledger revision.",
+            "schema": {
+              "$ref": "./schemas.json#/$defs/Revision"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/DocumentListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or revision outside the available ledger range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ledger is unavailable (DEPENDENCY_UNAVAILABLE).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure (INTERNAL_ERROR).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/documents/{doc_id}/versions": {
       "post": {
         "operationId": "publishVersion",
@@ -310,6 +369,83 @@
           },
           "503": {
             "description": "Dependency unavailable or transaction commit status unknown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/knowledge-graph": {
+      "get": {
+        "operationId": "getKnowledgeGraph",
+        "summary": "Read verified fact relations in one ledger snapshot",
+        "parameters": [
+          {
+            "name": "as_of_revision",
+            "in": "query",
+            "required": false,
+            "description": "Omit to use the latest committed ledger revision.",
+            "schema": {
+              "$ref": "./schemas.json#/$defs/Revision"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "query",
+            "required": false,
+            "description": "Keep edges supported by this document. Return all verified sources for each retained edge.",
+            "schema": {
+              "$ref": "./schemas.json#/$defs/DocId"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum edges in stable edge ID order, default 100.",
+            "schema": {
+              "$ref": "./schemas.json#/$defs/GraphLimit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/KnowledgeGraphResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or revision outside the available ledger range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ledger or required graph view is unavailable (DEPENDENCY_UNAVAILABLE).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure (INTERNAL_ERROR).",
             "content": {
               "application/json": {
                 "schema": {
