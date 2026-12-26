@@ -2,6 +2,8 @@
 
 两套配置沿用 [D 的部署脚本](../services/blockchain_service/network/start.ps1)。启动辅助脚本只为每个环境设定 Compose 项目、私有网关地址、后端地址和数据位置。
 
+交付演示从 [Demo 操作手册](demo-guide.md) 开始，其中用 `-BackendPort 8001` 覆盖脚本的 Demo 默认端口 8000。Eval 的 8002 无需覆盖。已完成 A 的本机部署验收，其他机器首次克隆须独立安装依赖、配置模型和创建账本。
+
 | 用途 | 启动参数 | Compose 项目 | 后端地址 | 私有网关地址 | 数据目录 |
 | --- | --- | --- | --- | --- | --- |
 | E 演示 | `Demo` | `tracerag-demo` | `http://127.0.0.1:8000` | `http://127.0.0.1:8181` | `runtime/demo` |
@@ -71,6 +73,8 @@ Remove-Item Env:OPENAI_LOG -ErrorAction SilentlyContinue
 停止指定后端时，在相应前台窗口按 Ctrl+C，然后对相应环境运行 `-Action Stop`。停止操作保留卷、原文、索引和令牌。恢复时使用原项目名与配套目录。若默认子网与本机已有网络重叠，首次启动前为相应配置传入未占用的 `-Subnet`，后续使用同样的配置。Go 依赖下载受限时可在本地会话配置 `TRACERAG_GO_PROXY` 后重试。
 
 ## 客户端访问
+
+后端日志在启动脚本所在窗口，前端日志在 Vite 窗口。排查容器时可先运行 `docker ps --filter label=com.docker.compose.project=tracerag-demo`，再用 `docker logs --tail 100 tracerag-demo-gateway-1` 查看最近的网关错误。Eval 使用对应的 `tracerag-eval` 项目和网关名。分享日志前移除工作空间标识、凭据和不必要的原文。端口可用但返回错服务时，先核对 API 健康响应和运行模式。
 
 - 同机开发时，E 将 API 客户端的 `baseUrl` 设为 `http://127.0.0.1:8000`，F 的 `TRACERAG_BACKEND_URL` 使用 `http://127.0.0.1:8002`，请求路径从 `/api/v1` 开始。E 默认允许来自 `http://127.0.0.1:5173` 和 `http://localhost:5173` 的浏览器请求。其他浏览器来源通过 `-FrontendOrigins` 配置完整地址。
 - 不同电脑可各自运行对应配置。若访问 A 所在电脑上的环境，使用已获授权的 SSH 主机通过认证的本地端口转发。以下两条命令分别在 E、F 客户端执行，替换命令末尾的主机地址。若本机端口已占用，可改左侧的本地端口，并更新客户端地址。

@@ -1,55 +1,114 @@
-# TraceRAG
+# TraceRAG · 版本感知的可信知识问答
 
-2026 同济大学区块链导论期末项目。TraceRAG 是基于许可链知识溯源与版本感知图检索的可信问答系统。每次问答固定一个账本修订号，在对应文档集合上运行 HippoRAG 2，由后端核验候选证据后再生成答案。
+TraceRAG 是同济大学区块链导论期末项目，用于回答课程通知、规章或其他持续更新的文档中的问题。系统在指定账本快照下查找有效资料，结合知识图谱支持跨文档检索，并为答案给出可追溯到原文、文档版本和 Fabric 发布交易的引用。
 
-本仓库目前提供开发入口、接口、模拟响应和契约测试。真实链码、索引、问答、前端页面和实验执行器均待各成员实现。
+## 系统架构
 
-## 目录与分工
+```mermaid
+flowchart LR
+    E["E · 知识库 / 问答 / 图谱"] --> A["A · FastAPI"]
+    F["F · 评测客户端"] --> A
+    A --> D["D · 私有 HTTP 网关"]
+    D --> L["Fabric · 版本、哈希和交易事件"]
+    A --> R["链下 · UTF-8 原文"]
+    A --> B["B · HippoRAG 2 构图及索引"]
+    B --> I["链下 · 快照图谱、向量和来源映射"]
+    A --> C["C · 检索、证据链及答复"]
+    C --> I
+    B --> M["百炼 · 模型服务"]
+    C --> M
+    F --> N["独立 Dense RAG / 原始 HippoRAG"]
+```
+
+后端先固定账本快照，再选择只含该快照有效版本的索引。B 使用 HippoRAG 提取知识和构建图谱，C 召回候选并处理多跳证据；A 核对链上文档哈希及链下片段后，才允许候选进入答案生成。引用 ID 必须属于当次核验通过的集合。更新和撤销影响最新视图，旧快照及其原文和历史引用可继续回查。知识图谱页面可查看事实来源，并按对应修订号复验。[架构、数据边界与技术局限](docs/architecture.md)
+
+| 成员 | 负责模块 |
+| --- | --- |
+| A | [后端 API、流程与证据核验](apps/backend/README.md) |
+| B | [文档分块、HippoRAG 构图和索引](services/knowledge_service/indexing/README.md) |
+| C | [检索、证据链、百炼问答](services/knowledge_service/retrieval/README.md) |
+| D | [Fabric 链码、版本账本和私有网关](services/blockchain_service/README.md) |
+| E | [前端知识库、问答和图谱](apps/frontend/README.md) |
+| F | [数据集](datasets/README.md)、[两种基线和评测工具](experiments/README.md) |
 
 ```text
-.
-├── apps/
-│   ├── backend/                    A · HTTP API、业务编排与证据核验
-│   └── frontend/                   E · 前端、可视化与 API 模拟
-├── services/
-│   ├── knowledge_service/          B、C · 同一套 HippoRAG 工件与配置
-│   │   ├── indexing/               B · 解析、索引构建、持久化与加载
-│   │   └── retrieval/              C · 检索、候选证据与答案生成
-│   └── blockchain_service/         D · 链码、HTTP 网关与 Fabric 接入
-├── contracts/                      A 维护，接口双方共同评审
-├── datasets/                       F · 数据集、标注与小样本
-├── experiments/                    F · 普通 RAG 基线与自动评测
-├── infrastructure/                A、D · 环境配置，B、C 共同维护模型配置
-├── tests/                         A 维护，B–F 补充跨模块用例
-├── docs/                          A 汇总，A–F 各自维护模块内容
-└── runtime/                       A 维护约定，各成员本地生成工件
+apps/                         backend、frontend
+services/knowledge_service/   indexing、retrieval
+services/blockchain_service/  chaincode、ledger、gateway、network
+contracts/                     公共和私有 HTTP 契约
+infrastructure/                隔离部署与验收脚本
+datasets/、experiments/         数据、独立基线和评测
+tests/、docs/                   跨模块测试和交付文档
+runtime/                       本机原文、索引、配置和结果
 ```
 
-| 成员 | 开发入口 | 第一项交付 |
+## 从新克隆启动
+
+需要 Git、Python 3.10、Docker Desktop（Linux 容器，Compose 2.24.4+）和 Node.js 22.12+。Fabric 测试网使用 2.5.12，容器构建 Go 1.24.13。完整模式使用固定 HippoRAG 上游提交和 OpenAI SDK 3.76.1。
+
+1. 克隆仓库并进入根目录。按照[首次安装步骤](docs/local-integration-deployment.md#启动检查与停止)建立 Python 环境、检出固定上游、安装依赖，填写本地百炼模型配置并在终端安全输入已授权密钥。示例模型为 `qwen-flash` 和 `qwen3.7-text-embedding`。
+
+```powershell
+git clone https://github.com/Comeat0205/Blockchain-Final-Project.git TraceRAG
+Set-Location TraceRAG
+```
+
+2. 在配置密钥的 PowerShell 窗口启动 Demo。Fabric 已运行时用 `-Action Backend`；首次启动用 `Start`。
+
+```powershell
+& '.\infrastructure\local-integration.ps1' -Profile Demo -Action Start -Mode Full -BackendPort 8001
+```
+
+3. 在新窗口配置并启动前端。如果已有 `.env.local`，只核对下列两项。
+
+```dotenv
+VITE_TRACERAG_MODE=real
+VITE_TRACERAG_API_BASE_URL=http://127.0.0.1:8001
+```
+
+配置文件位于 `apps/frontend/.env.local`。
+
+```powershell
+Set-Location apps/frontend
+npm ci
+npm run dev -- --port 5174 --strictPort
+```
+
+打开 [前端工作台](http://127.0.0.1:5174) 或 [Demo API 文档](http://127.0.0.1:8001/docs)。默认 Demo 后端端口为 8000，交付演示命令覆盖为 8001。Demo 使用网关 8181 和 `runtime/demo`；Eval 使用后端 8002、网关 8281 和 `runtime/eval`。回环地址供本机访问。启动、检查、停止和故障处理见[答辩演示手册](docs/demo-guide.md)与[部署说明](docs/local-integration-deployment.md)。
+
+启动脚本的 `Full` 使用真实 Fabric、HippoRAG 与百炼，`HippoRAG` 使用真实 Fabric 和 HippoRAG、模拟生成，`FabricMock` 使用真实 Fabric 和模拟 AI，`Mock` 全部模拟。模式由健康响应中的账本模式和检索、生成模式头共同确认。
+
+## 八个公共 API
+
+| 方法 | 路径 | 用途 |
 | --- | --- | --- |
-| A | [后端](apps/backend/README.md) | 接通假适配器，跑通发布、固定修订号、校验、生成和引用查询 |
-| B | [索引](services/knowledge_service/indexing/README.md) | 固定上游版本，用小语料验证索引保存、重载和证据身份 |
-| C | [检索与问答](services/knowledge_service/retrieval/README.md) | 用假索引实现分离接口，用假模型验证只消费核验后的证据 |
-| D | [Fabric](services/blockchain_service/README.md) | 实现发布、更新、撤销、历史和快照，接入真实提交回执 |
-| E | [前端](apps/frontend/README.md) | 用静态场景完成问答、历史和引用核验界面 |
-| F | [数据集](datasets/README.md) · [实验](experiments/README.md) | 固化标注格式，实现单独可跑的稠密 RAG 和 API 评测客户端 |
+| GET | `/api/v1/health` | 就绪与运行模式 |
+| GET | `/api/v1/documents` | 最新或指定修订号的有效文档 |
+| POST | `/api/v1/documents/{doc_id}/versions` | 发布或更新 |
+| GET | `/api/v1/documents/{doc_id}/history` | 版本历史 |
+| POST | `/api/v1/documents/{doc_id}/versions/{version}/revoke` | 撤销当前版本 |
+| GET | `/api/v1/knowledge-graph` | 快照图谱与证据来源 |
+| POST | `/api/v1/query` | 最新或历史快照问答 |
+| POST | `/api/v1/citations/verify` | 指定快照的引用复验 |
 
-## 本地检查
+文档列表和图谱已是正式接口，空视图返回 200 及空集合。[公共 OpenAPI](contracts/public.openapi.json) · [共享协议](contracts/README.md) · [后端调用说明](apps/backend/README.md)
 
-从仓库根目录执行。Python 3.10 是知识服务的首选环境，与选定的 HippoRAG 开发方式一致。Node 20 或更新版本可运行前端客户端测试。
+## 回归测试
 
-```sh
-python -m pip install -r tests/requirements.txt
-python -m unittest discover -s tests -v
-node --test tests/frontend-api.test.mjs
+从根目录使用已安装依赖的 Python 3.10。必要时安装 [后端测试依赖](apps/backend/tests/requirements.txt)。F 的测试单独执行，避免与其他目录的同名测试模块冲突。
+
+```powershell
+$py = '.\runtime\.hipporag-venv\Scripts\python.exe'
+& $py -m pytest -q tests apps/backend/tests services/knowledge_service/indexing/tests services/knowledge_service/retrieval/tests
+& $py -m pytest -q experiments/tests
 ```
 
-上述用例只读仓库小样本，无需启动 Fabric、下载模型或填写密钥。真实接入时从 [.env.example](.env.example) 建立本地设置。运行路径和模型配置见 [环境约定](infrastructure/README.md)。
+Go 网关或链码单测从 `services/blockchain_service` 执行 `go test ./...`，容器方式见 [D 的说明](services/blockchain_service/README.md#验收)。前端从 `apps/frontend` 运行 `npm test`、`npm run test:ui`、`npm run test:backend` 和 `npm run build`。浏览器和 Mock 联调环境的配置见 [E 的说明](apps/frontend/README.md#验证)。真实模型测试按各模块的显式配置单独运行。
 
-## 设计与联调
+## 交付与实验状态
 
-- [上游源码调研](docs/upstream.md)
-- [系统架构与业务流程](docs/architecture.md)
-- [模块协作、验收与联调顺序](docs/integration.md)
-- [Git 分支协作规范](docs/git-workflow.md)
-- [共享模型与 HTTP 协议](contracts/README.md)
+核心系统已完成真实 Fabric、HippoRAG、百炼和浏览器全流程验收。最新多跳实体边界修复通过代码级回归，开发诊断使用模拟账本。已验证的部署范围是课程本机环境。正式 41 题的两种对照协议由 F 独立运行，结果待交付。
+
+- [最终验收清单与功能版本](docs/final-acceptance.md)
+- [答辩演示手册](docs/demo-guide.md)
+- [F 正式评测交接](docs/f-formal-evaluation-guide.md)
