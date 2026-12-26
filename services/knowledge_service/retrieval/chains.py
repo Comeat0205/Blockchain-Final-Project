@@ -133,6 +133,15 @@ def resolve(question: str, evidence: Sequence[VerifiedEvidence], raw: str,
     return Check("recoverable" if path.answer == previous.answer else "changed", path)
 
 
+# Require a number for a room and keep the literal location for quote validation.
+# Without a building name, require the 室 suffix to distinguish bare numbers.
+_ROOM_NUMBER = r"[A-Za-z]?\d{1,6}(?:-\d{1,6})?[A-Za-z]?"
+_OFFICE_ADDRESS = re.compile(
+    rf"(?P<college>\w{{1,24}}学院)办公室位于"
+    rf"(?P<location>(?:(?!或|楼)[\w-]){{1,24}}楼(?:[ \t]*{_ROOM_NUMBER}室?)?|{_ROOM_NUMBER}室)"
+)
+
+
 def office_plan(question: str, texts: Sequence[str]) -> str | None:
     """Conservative local grammar for the course-office benchmark."""
     match = re.fullmatch(r"(.+?课程)(?:的)?负责学院(?:的)?办公室(?:在哪里|在哪|位于哪里)[?？]?", question.strip())
@@ -145,11 +154,11 @@ def office_plan(question: str, texts: Sequence[str]) -> str | None:
         for line in re.split(r"[。；！\n]", text):
             line = line.strip()
             owner = re.fullmatch(re.escape(root) + r"(?:改)?由([\w]{1,24}学院)负责", line)
-            address = re.fullmatch(r"([\w]{1,24}学院)办公室位于([\w-]{1,24}楼)", line)
+            address = _OFFICE_ADDRESS.fullmatch(line)
             if owner:
                 a, r, b = root, steps[0], owner[1]
             elif address:
-                a, r, b = address[1], steps[1], address[2]
+                a, r, b = address["college"], steps[1], address["location"]
             else:
                 continue
             facts.append(dict(id=i, subject=a, relation=r, target=b, quote=line))
