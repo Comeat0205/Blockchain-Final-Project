@@ -26,3 +26,19 @@ func TestFailures(t *testing.T) {
 		t.Fatal("lost uncertain commit")
 	}
 }
+
+type unicodeBackend struct{}
+
+func (unicodeBackend) Call(context.Context, ledger.Request, []byte) ([]byte, error) {
+	return []byte(`{"title":"中文联调公告"}`), nil
+}
+
+func TestUTF8Response(t *testing.T) {
+	req := httptest.NewRequest("GET", "/internal/v1/documents/doc/history", nil)
+	req.Header.Set("Authorization", "Bearer test")
+	w := httptest.NewRecorder()
+	NewHandler("test", unicodeBackend{}).ServeHTTP(w, req)
+	if w.Header().Get("Content-Type") != "application/json; charset=utf-8" || !strings.Contains(w.Body.String(), "中文联调公告") {
+		t.Fatal(w.Header(), w.Body.String())
+	}
+}

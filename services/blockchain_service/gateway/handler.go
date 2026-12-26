@@ -71,7 +71,7 @@ func NewHandler(token string, backend Backend) http.Handler {
 	mux.HandleFunc("GET "+root+"history", handle("history"))
 	mux.HandleFunc("POST /internal/v1/versions/resolve", handle("resolve"))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		if token == "" || subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+token)) != 1 {
 			w.WriteHeader(401)
 			io.WriteString(w, `{"code":"UNAUTHORIZED","message":"Bearer token required"}`)
