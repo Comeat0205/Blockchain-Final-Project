@@ -1,0 +1,299 @@
+{
+  "format_version": 1,
+  "source_hashes": {
+    "events.jsonl": "88c134f85e3bb3b09b0c109e3e2f19cff0d4b29982ac9fc40f21b2b1fc5a69fe",
+    "qa.jsonl": "bcb018ac202388530365e74433dd595ec413408a8f6fd94308c8e84137a9df57",
+    "metadata.json": "9d947d48f918afd26b2c10268260855bc8fa1923ca5a155006ea864cd46c4fec"
+  },
+  "reviewer": "徐京",
+  "exported_at": "2026-12-26T10:42:55.560Z",
+  "results": [
+    {
+      "case_id": "empty",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:23:14.234Z"
+    },
+    {
+      "case_id": "deadline-v1",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:23:49.554Z"
+    },
+    {
+      "case_id": "deadline-before-update",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:24:23.557Z"
+    },
+    {
+      "case_id": "deadline-v2",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:24:53.424Z"
+    },
+    {
+      "case_id": "deadline-revoked",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:25:35.647Z"
+    },
+    {
+      "case_id": "deadline-reissued",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:25:59.078Z"
+    },
+    {
+      "case_id": "deadline-latest",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:26:22.508Z"
+    },
+    {
+      "case_id": "office-before-second-hop",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:26:47.577Z"
+    },
+    {
+      "case_id": "office-initial",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:27:02.819Z"
+    },
+    {
+      "case_id": "office-distractor",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:27:28.056Z"
+    },
+    {
+      "case_id": "office-new-owner",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:27:52.638Z"
+    },
+    {
+      "case_id": "office-old-source-updated",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:28:20.267Z"
+    },
+    {
+      "case_id": "office-latest",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:28:41.530Z"
+    },
+    {
+      "case_id": "office-q-old",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:28:52.501Z"
+    },
+    {
+      "case_id": "office-q-new",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:42:54.506Z"
+    },
+    {
+      "case_id": "owner-old",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:29:15.605Z"
+    },
+    {
+      "case_id": "owner-new",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:42:50.963Z"
+    },
+    {
+      "case_id": "contact-v1",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:30:01.137Z"
+    },
+    {
+      "case_id": "contact-v2-same-text",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:30:25.911Z"
+    },
+    {
+      "case_id": "eligibility-v1",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:30:38.969Z"
+    },
+    {
+      "case_id": "eligibility-v2",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:30:49.678Z"
+    },
+    {
+      "case_id": "eligibility-latest",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:31:02.064Z"
+    },
+    {
+      "case_id": "portal-v1",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:31:25.519Z"
+    },
+    {
+      "case_id": "portal-before-revoke",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:31:36.050Z"
+    },
+    {
+      "case_id": "portal-revoked",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:31:48.469Z"
+    },
+    {
+      "case_id": "portal-still-revoked",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:31:59.553Z"
+    },
+    {
+      "case_id": "portal-reissued",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:32:08.564Z"
+    },
+    {
+      "case_id": "fund-missing-hop",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:32:36.754Z"
+    },
+    {
+      "case_id": "fund-both-hops",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:32:49.948Z"
+    },
+    {
+      "case_id": "fund-before-revoke",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:33:11.002Z"
+    },
+    {
+      "case_id": "fund-broken-hop",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:33:39.671Z"
+    },
+    {
+      "case_id": "fund-latest",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:34:03.508Z"
+    },
+    {
+      "case_id": "foundation-independent",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:34:14.976Z"
+    },
+    {
+      "case_id": "amount-before-conflict",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:34:33.649Z"
+    },
+    {
+      "case_id": "amount-conflict",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "我觉得这题证据不足，不应该给出明确的答案，但是应该告知用户有这两个来源的可能答案给用户一些参考。",
+      "reviewed_at": "2026-12-26T10:35:41.541Z"
+    },
+    {
+      "case_id": "amount-conflict-later",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "这题修改意见和上一题一样",
+      "reviewed_at": "2026-12-26T10:37:00.156Z"
+    },
+    {
+      "case_id": "amount-resolved",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:37:58.948Z"
+    },
+    {
+      "case_id": "amount-latest",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:38:26.664Z"
+    },
+    {
+      "case_id": "amount-agreeing-sources",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:38:41.266Z"
+    },
+    {
+      "case_id": "unknown-exam-room",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:39:10.854Z"
+    },
+    {
+      "case_id": "unknown-tuition",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T10:39:30.605Z"
+    }
+  ]
+}

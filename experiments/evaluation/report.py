@@ -41,6 +41,8 @@ def write_report(directory):
         [name, "N/A" if item["value"] is None else f"{item['value']:.4f}", item["numerator"], item["denominator"]]
         for name,item in summary["all"]["metrics"].items()]) + '</div>'
     body += '<h2>Timing and coverage</h2><div class="card"><pre>' + esc(json.dumps({"counts": summary["all"]["counts"], "timing": summary["all"]["timing"]}, ensure_ascii=False, indent=2)) + '</pre></div>'
+    if "equal_task_weight" in summary:
+        body += '<h2>相同任务等权统计（不删除原案例）</h2><div class="card"><pre>' + esc(json.dumps(summary["equal_task_weight"],ensure_ascii=False,indent=2)) + '</pre></div>'
     body += '<p class="note">' + esc(" | ".join(config["limits"])) + '</p>'
     body += '<h2>Per-case predictions</h2><div class="card">' + table(["Case", "Revision", "Expected", "Actual", "Answer", "Sources"], [
         [r["case"]["case_id"], r["logical_revision"], r["case"]["expected_status"], r["prediction"]["status"], r["prediction"].get("answer"), json.dumps(r["prediction"].get("cited_versions", []), ensure_ascii=False)] for r in rows]) + '</div>'

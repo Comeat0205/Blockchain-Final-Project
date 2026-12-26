@@ -1,0 +1,452 @@
+{
+  "format_version": 1,
+  "dataset_sha256": "2b30026bcae606186778830aba8e1fcaafb2d23bb4d2df1c303f58c82357825b",
+  "cases": {
+    "deadline-v1": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "deadline-before-update": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "deadline-v2": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 2
+          }
+        ]
+      ]
+    },
+    "deadline-reissued": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 3
+          }
+        ]
+      ]
+    },
+    "deadline-latest": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 3
+          }
+        ]
+      ]
+    },
+    "office-initial": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 1
+          },
+          {
+            "doc_id": "office-q",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "office-distractor": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 1
+          },
+          {
+            "doc_id": "office-q",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "office-new-owner": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          },
+          {
+            "doc_id": "office-c",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "office-old-source-updated": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          },
+          {
+            "doc_id": "office-c",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "office-latest": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          },
+          {
+            "doc_id": "office-c",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "office-q-old": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "office-q",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "office-q-new": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "office-q",
+            "version": 2
+          }
+        ]
+      ]
+    },
+    "owner-old": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "owner-new": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          }
+        ]
+      ]
+    },
+    "contact-v1": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "contact",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "contact-v2-same-text": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "contact",
+            "version": 2
+          }
+        ]
+      ]
+    },
+    "eligibility-v1": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "eligibility",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "eligibility-v2": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "eligibility",
+            "version": 2
+          }
+        ]
+      ]
+    },
+    "eligibility-latest": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "eligibility",
+            "version": 2
+          }
+        ]
+      ]
+    },
+    "portal-v1": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "portal",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "portal-before-revoke": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "portal",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "portal-reissued": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "portal",
+            "version": 2
+          }
+        ]
+      ]
+    },
+    "fund-both-hops": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "sponsor",
+            "version": 1
+          },
+          {
+            "doc_id": "foundation",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "fund-before-revoke": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "sponsor",
+            "version": 1
+          },
+          {
+            "doc_id": "foundation",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "foundation-independent": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "foundation",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "amount-before-conflict": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "amount-resolved": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "amount-latest": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "independent",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ],
+        [
+          {
+            "doc_id": "amount-c",
+            "version": 1
+          }
+        ]
+      ]
+    },
+    "amount-agreeing-sources": {
+      "human_confirmed": false,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "kind": "independent",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ],
+        [
+          {
+            "doc_id": "amount-c",
+            "version": 1
+          }
+        ]
+      ]
+    }
+  }
+}

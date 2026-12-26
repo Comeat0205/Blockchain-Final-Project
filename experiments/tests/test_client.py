@@ -32,7 +32,8 @@ class FakeWire:
             doc = url.split("/")[-2]
             return 200, {}, {"events":[e for e in self.events if e["record"]["key"]["doc_id"] == doc]}
         if url.endswith("/citations/verify"):
-            return 200, {}, {"verdict":"mock","reason":None}
+            return 200, {}, {"mode":"mock","ledger_revision":payload["ledger_revision"],
+                             "ref":payload["ref"],"verdict":"mock","reason":None}
         if url.endswith("/query"):
             revision = payload["as_of_revision"]
             relevant = [e for e in self.events if e["revision"] <= revision]

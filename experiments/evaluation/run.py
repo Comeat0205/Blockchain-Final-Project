@@ -61,6 +61,9 @@ def export_summary(output, rows):
             for metric, value in report["metrics"].items():
                 writer.writerow([name, metric, "N/A" if value["value"] is None else value["value"],
                                  value["numerator"], value["denominator"]])
+        for metric,value in summary["equal_task_weight"]["metrics"].items():
+            writer.writerow(["equal_task_weight",metric,"N/A" if value["value"] is None else value["value"],
+                             value["numerator"],value["denominator"]])
     return summary
 
 
@@ -77,7 +80,7 @@ def manifest(args, dataset, config=None):
             "view": getattr(args, "view", None), "top_k": getattr(args, "top_k", None),
             "model_config": config, "base_url": getattr(args, "base_url", None),
             "full_real_required": not getattr(args, "allow_mock", False),
-            "limits": ["Independent human label review pending.",
+            "limits": ["See datasets/reviews/qa-human-review.json for original QA review; new sufficient-evidence labels need separate confirmation.",
                        "TraceRAG citations are final evidence, not raw retrieved candidates.",
                        "Original HippoRAG has no verified generation citations; citation metrics N/A.",
                        "Prompts and verification differ across methods; equal model does not isolate generation effects."]}
@@ -115,6 +118,7 @@ def parser():
             s.add_argument("--cache", type=Path, default=ROOT / "runtime/evaluation/baselines")
             s.add_argument("--top-k", type=int, choices=range(1, 21), default=5)
             s.add_argument("--limit", type=int)
+            s.add_argument("--evidence-labels", type=Path, help="F-only human-confirmed sufficient evidence annotations")
             s.add_argument("--screenshots", action="store_true", help="capture overview and representative saved cases")
     return p
 
@@ -160,6 +164,13 @@ def main(argv=None):
     if args.limit is not None and args.limit < 1:
         raise ValueError("limit must be positive")
     info = manifest(args, dataset, config)
+    info["scoring_version"] = "strict-legacy+weekday-equivalence-v1+evidence-v1"
+    annotations = {}
+    if args.evidence_labels:
+        from .supplement import load_supplement
+        supplement = load_supplement(args.evidence_labels, dataset)
+        info["evidence_annotations"] = supplement
+        annotations = supplement["cases"]
     if args.method == "tracerag":
         if args.view != "active":
             raise ValueError("TraceRAG always uses active view; history challenge applies only to baselines")
@@ -194,6 +205,8 @@ def main(argv=None):
                "active_versions": [{"doc_id": d["doc_id"], "version": d["version"]} for d in dataset.documents(revision)],
                "prediction": prediction}
         rows.append(row)
+        if case["case_id"] in annotations:
+            row["evidence_annotation"] = annotations[case["case_id"]]
         save_jsonl(output / "predictions.jsonl", row)
         print(f"{case['case_id']}: {prediction['status']}", flush=True)
     summary = export_summary(output, rows)
