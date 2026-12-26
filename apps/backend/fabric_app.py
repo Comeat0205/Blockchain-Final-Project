@@ -16,7 +16,7 @@ from .app import HEALTH_PATH, QUERY_PATH, create_app
 from .gateway_client import FabricLedgerGateway
 from .mock_app import load_local_settings
 from .mock_knowledge import MockIndexer, MockRetrieval
-from .ports import SnapshotIndexer
+from .ports import CitationGenerator, SnapshotIndexer
 
 
 class HybridMockRetrieval(MockRetrieval):
@@ -41,6 +41,7 @@ def create_fabric_backend(
     indexer: SnapshotIndexer, *, retrieval_mode: Literal["mock", "hipporag"],
     transport: httpx.BaseTransport | None = None,
     settings: tuple[HippoRagConfig, Path] | None = None,
+    retrieval: CitationGenerator | None = None,
 ) -> FastAPI:
     config, runtime_dir = settings if settings is not None else load_local_settings()
     ledger = FabricLedgerGateway(
@@ -48,9 +49,13 @@ def create_fabric_backend(
         os.environ.get("TRACERAG_GATEWAY_TOKEN", ""),
         transport=transport,
     )
-    label = "【模拟问答】" if retrieval_mode == "mock" else "【HippoRAG 检索，模拟生成】"
+    generation_mode = "bailian"
+    if retrieval is None:
+        generation_mode = "mock"
+        label = "【模拟问答】" if retrieval_mode == "mock" else "【HippoRAG 检索，模拟生成】"
+        retrieval = HybridMockRetrieval(label=label)
     app = create_app(
-        indexer=indexer, retrieval=HybridMockRetrieval(label=label), ledger=ledger,
+        indexer=indexer, retrieval=retrieval, ledger=ledger,
         config=config, runtime_dir=runtime_dir, mode="fabric",
     )
     original_lifespan = app.router.lifespan_context
@@ -71,7 +76,7 @@ def create_fabric_backend(
         if request.url.path in (HEALTH_PATH, QUERY_PATH):
             response.headers["X-TraceRAG-Knowledge-Mode"] = retrieval_mode
             response.headers["X-TraceRAG-Retrieval-Mode"] = retrieval_mode
-            response.headers["X-TraceRAG-Generation-Mode"] = "mock"
+            response.headers["X-TraceRAG-Generation-Mode"] = generation_mode
         return response
 
     return app
