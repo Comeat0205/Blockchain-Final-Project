@@ -127,19 +127,24 @@ def main(argv=None):
         return 0
     client = ApiClient(args.base_url)
     if args.command == "preflight":
-        print(json.dumps(check_health(client, args.allow_mock), ensure_ascii=False, indent=2))
+        print(json.dumps({"health": check_health(client, args.allow_mock),
+                          "documents": client.list_documents()}, ensure_ascii=False, indent=2))
         return 0
     if args.command == "replay":
-        # Authoritative API currently has no approved list-all route. Isolation must be
-        # established externally; namespace only prevents names colliding, not corpus leakage.
+        # Check the public document snapshot before any writes. Dedicated deployment
+        # still prevents concurrent writers; a namespace alone cannot isolate a corpus.
         health = check_health(client, args.allow_mock)
+        initial_documents = client.list_documents()
+        if initial_documents["items"]:
+            raise ValueError("Eval ledger has active documents; stop without modifying existing data")
         for doc in sorted({e["doc_id"] for e in dataset.events}):
             doc_id = namespaced_event(next(e for e in dataset.events if e["doc_id"] == doc), args.namespace)["doc_id"]
             if client.history(doc_id):
                 raise ValueError("Namespace already exists; use a fresh run namespace")
         output = create_output(args.output)
         info = manifest(args, dataset)
-        info.update({"isolation": args.isolated_environment, "health": health, "namespace": args.namespace})
+        info.update({"isolation": args.isolated_environment, "health": health, "namespace": args.namespace,
+                     "initial_document_snapshot": initial_documents})
         atomic_json(output / "run_config.json", info)
         try:
             state = replay(dataset, client, args.namespace, lambda value: atomic_json(output / "revision_map.json", value))

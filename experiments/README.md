@@ -64,7 +64,7 @@ Remove-Variable key
 
 ## 3. 后端预检与数据回放
 
-F 不依赖前端、文档列表或图谱展示接口。由 A/D 确认专用账本、隔离 A 原文/索引目录、无未知活跃资料和无外部写者。现有公开 API 无全量枚举，namespace 不能替代环境隔离。通过 API 调完整 TraceRAG 不需要取得 Gateway Token 或后端模型密钥。
+F 不依赖前端、文档列表或图谱展示接口。由 A/D 确认专用账本、隔离 A 原文/索引目录、无未知活跃资料和无外部写者。最新 main 的公开文档列表用于检查空有效视图；namespace 不能替代环境隔离。通过 API 调完整 TraceRAG 不需要取得 Gateway Token 或后端模型密钥。
 
 ```powershell
 & $py -m experiments.evaluation.run preflight --base-url http://127.0.0.1:8000

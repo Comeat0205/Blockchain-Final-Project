@@ -66,6 +66,12 @@ class ApiClient:
             raise ApiError(status, body.get("code", "HISTORY_ERROR"))
         return body["events"]
 
+    def list_documents(self):
+        status, _, body = self.call("GET", "/documents")
+        if status != 200 or not isinstance(body.get("items"), list) or type(body.get("ledger_revision")) is not int:
+            raise ApiError(status, body.get("code", "INVALID_DOCUMENT_LIST"))
+        return body
+
     def write(self, event):
         suffix = f"/documents/{event['doc_id']}/versions"
         if event["kind"] == "revoke":

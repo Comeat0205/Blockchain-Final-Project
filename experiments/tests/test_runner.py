@@ -17,6 +17,16 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class RunnerTests(unittest.TestCase):
+    def test_replay_refuses_nonempty_ledger_before_any_write(self):
+        client = ApiClient("http://localhost:8000", request=FakeWire())
+        with tempfile.TemporaryDirectory() as temp, patch("experiments.evaluation.run.ApiClient",return_value=client), \
+             patch.object(client,"list_documents",return_value={"items":[{"key":{"doc_id":"foreign","version":1}}]}), \
+             patch.object(client,"write") as write:
+            with self.assertRaisesRegex(ValueError,"active documents"):
+                main(["replay","--dataset",str(ROOT/"datasets/samples"),"--allow-mock",
+                      "--isolated-environment","test","--output",str(Path(temp)/"unused")])
+            write.assert_not_called()
+
     def test_full_offline_cli_replay_and_evaluation_with_fake_http(self):
         wire = FakeWire(start=30)
         with tempfile.TemporaryDirectory() as temp:

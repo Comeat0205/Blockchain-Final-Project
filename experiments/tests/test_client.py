@@ -26,6 +26,8 @@ class FakeWire:
             return item
         if url.endswith("/health"):
             return 200, {}, {"status":"ready","mode":"mock"}
+        if url.endswith("/documents"):
+            return 200, {}, {"mode":"mock", "ledger_revision":self.revision, "items":[]}
         if url.endswith("/history"):
             doc = url.split("/")[-2]
             return 200, {}, {"events":[e for e in self.events if e["record"]["key"]["doc_id"] == doc]}
@@ -76,6 +78,9 @@ class ClientTests(unittest.TestCase):
         mapping = replay(self.dataset, self.client, "test", lambda _:None)
         with self.assertRaisesRegex(ApiError, "NOT_FULL_REAL_MODE"):
             TracePredictor(self.client, mapping).predict(self.dataset.cases[0])
+
+    def test_list_documents_public_contract(self):
+        self.assertEqual(self.client.list_documents()["ledger_revision"], 15)
 
     def test_commit_unknown_retry_preserves_operation(self):
         self.wire.failures = [(503, {}, {"code":"COMMIT_UNKNOWN"})]
