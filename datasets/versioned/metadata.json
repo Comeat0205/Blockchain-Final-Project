@@ -1,0 +1,12 @@
+{
+  "format_version": 1,
+  "version": "f-synthetic-v1",
+  "synthetic": true,
+  "source": "Original fictional course and institution statements; not real policy.",
+  "annotation_status": "Author-reviewed against the event table; independent human review pending.",
+  "annotation_policy": "All gold versions must be active at the case revision. Equal-authority conflicting amounts imply insufficient evidence. Missing-hop questions require abstention.",
+  "documents": 12,
+  "events": 23,
+  "qa": 41,
+  "split": "evaluation; do not tune prompts or strategy coefficients on this set"
+}

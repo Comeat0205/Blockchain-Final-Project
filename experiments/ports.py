@@ -29,8 +29,18 @@ class Predictor(Protocol):
 
 
 def load_cases(path: Path) -> Sequence[EvaluationCase]:
-    raise NotImplementedError("F: validate and load the labelled cases")
+    from experiments.evaluation.dataset_loader import load_cases as load
+    return load(path)
 
 
-def evaluate(cases: Sequence[EvaluationCase], predictor: Predictor) -> dict[str, float]:
-    raise NotImplementedError("F: evaluate predictions with shared metrics")
+def evaluate(cases: Sequence[EvaluationCase], predictor: Predictor) -> dict:
+    from experiments.evaluation.metrics import summarize
+    rows = []
+    for case in cases:
+        try:
+            prediction = predictor.predict(case)
+        except Exception as exc:
+            prediction = {"status": "ERROR", "answer": None, "cited_versions": [],
+                          "error": type(exc).__name__}
+        rows.append({"case": case, "prediction": prediction})
+    return summarize(rows)

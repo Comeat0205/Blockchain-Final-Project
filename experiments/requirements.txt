@@ -1,0 +1,4 @@
+# The offline F suite and Dense RAG use Python's standard library only.
+# Real HippoRAG: Python 3.10, editable upstream at pinned commit (see README).
+# SDK constraint shared with B/C; let pip resolve the upstream's other dependencies.
+openai==3.76.1
