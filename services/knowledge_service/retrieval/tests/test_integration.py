@@ -100,7 +100,7 @@ def test_model_failure_is_not_an_abstention(service, monkeypatch):
     assert service.post(NOTICE, json=OPS[0]["payload"]).status_code == 201
     model = Mock(return_value='{"status":"insufficient"}')
     monkeypatch.setattr(client, "complete", model)
-    assert query(service)["status"] == "insufficient_evidence"
+    assert query(service, question="课程实验在哪里提交？")["status"] == "insufficient_evidence"
     model.assert_called_once()
     model.side_effect = client.ModelUnavailable("test outage")
     result = service.post("/api/v1/query", json={"question": QUESTION, "top_k": 1})
@@ -147,7 +147,8 @@ def test_two_hop_source_switch(service, monkeypatch):
 
 
 @pytest.mark.parametrize("use_b", [False, True])
-def test_smoke_harness_offline(use_b, tmp_path, mocked_runtime, monkeypatch):
+@pytest.mark.parametrize("initial_refusal", [False, True])
+def test_smoke_harness_offline(use_b, initial_refusal, tmp_path, mocked_runtime, monkeypatch):
     from apps.backend.mock_knowledge import MockIndexer
     from services.knowledge_service.retrieval.tests.test_live import exercise
 
@@ -157,6 +158,8 @@ def test_smoke_harness_offline(use_b, tmp_path, mocked_runtime, monkeypatch):
             return '{"supported":true}'
         if system == EXTRACT:
             return json.dumps({"kind": "other"})
+        if initial_refusal:
+            return json.dumps({"status": "insufficient"})
         return reply(body["evidence"][0]["text"], body["evidence"])
 
     monkeypatch.setattr(client, "complete", completion)

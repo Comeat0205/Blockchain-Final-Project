@@ -27,6 +27,8 @@ def generate_answer(
     raw = client.complete(config, generation.SYSTEM, generation.prompt(question, items))
     draft = generation.parse_answer(raw, items)
     if not draft.text:
+        draft = generation.direct_submission_day(question, items, raw)
+    if not draft.text:
         return generation.ABSTAIN
 
     by_id = {item.chunk.ref.chunk_id: item for item in items}

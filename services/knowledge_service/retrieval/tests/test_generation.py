@@ -125,3 +125,42 @@ def test_office_replay(monkeypatch, revision, version, office):
     monkeypatch.setattr(client, "complete", Mock(side_effect=replies))
     result = api.generate_answer("区块链课程负责学院的办公室在哪里？", items, CONFIG)
     assert result == expected
+
+
+@pytest.mark.parametrize("mode", ["baseline", "full"])
+@pytest.mark.parametrize("version,day", [(1, "周五"), (2, "周日"), (3, "周三")])
+def test_explicit_weekday_after_model_abstention(monkeypatch, mode, version, day):
+    from services.knowledge_service.retrieval.strategy import Retrieval
+
+    item = verified("course-notice", f"课程实验提交窗口为{day}。", version)
+    replies = ['{"status":"insufficient"}', '{"supported":true}']
+    if mode == "full":
+        replies.insert(0, '{"kind":"other"}')
+    model = Mock(side_effect=replies)
+    monkeypatch.setattr(client, "complete", model)
+    draft = Retrieval(CONFIG, mode).generate_answer(
+        "课程实验在哪一天提交？", [item], CONFIG, max_citations=1)
+    assert draft == AnswerDraft(day + "[1]", (f"course-notice:v{version}:b0-36",))
+    review = json.loads(model.call_args.args[2])
+    assert review["evidence"][0]["text"] == item.chunk.text
+
+
+@pytest.mark.parametrize("texts", [
+    ["课程实验提交窗口不是周五。"], ["课程实验提交窗口拟定为周五。"],
+    ["其他实验提交窗口为周五。"], ["课程实验提交窗口为周五。仅限补交。"],
+    ["课程实验提交窗口为周五。", "课程实验提交窗口为周日。"],
+])
+def test_abstention_not_overridden_for_ambiguous_evidence(monkeypatch, texts):
+    model = Mock(return_value='{"status":"insufficient"}')
+    monkeypatch.setattr(client, "complete", model)
+    items = [verified(str(i), text) for i, text in enumerate(texts)]
+    assert api.generate_answer("课程实验在哪一天提交？", items, CONFIG) == gen.ABSTAIN
+    model.assert_called_once()
+
+
+def test_direct_extraction_still_needs_review(monkeypatch):
+    model = Mock(side_effect=['{"status":"insufficient"}', '{"supported":false}'])
+    monkeypatch.setattr(client, "complete", model)
+    item = verified("a", "期末报告提交时间为星期四。")
+    assert api.generate_answer("期末报告周几提交？", [item], CONFIG) == gen.ABSTAIN
+    assert model.call_count == 2
