@@ -123,6 +123,20 @@ class ApiClient:
         status, _, body = self.call("POST", "/citations/verify", {"ref": ref, "ledger_revision": revision})
         if status != 200 or body.get("verdict") not in ("verified", "rejected", "mock"):
             raise ApiError(status, body.get("code", "INVALID_VERIFICATION"))
+        if set(body) != {"mode", "ledger_revision", "ref", "verdict", "reason"}:
+            raise ApiError(200, "VERIFICATION_SCHEMA_MISMATCH")
+        if type(body["ledger_revision"]) is not int or body["ledger_revision"] != revision:
+            raise ApiError(200, "VERIFICATION_REVISION_MISMATCH")
+        # Compare complete ref, including byte range and hashes, without bool/int coercion.
+        if json.dumps(body["ref"], sort_keys=True) != json.dumps(ref, sort_keys=True):
+            raise ApiError(200, "VERIFICATION_REF_MISMATCH")
+        mode, verdict, reason = body["mode"], body["verdict"], body["reason"]
+        valid = ((mode == "mock" and verdict == "mock" and reason is None) or
+                 (mode == "fabric" and verdict == "verified" and reason is None) or
+                 (mode == "fabric" and verdict == "rejected" and reason in
+                  ("not_selected", "invalid_reference", "content_mismatch")))
+        if not valid:
+            raise ApiError(200, "VERIFICATION_MODE_OR_VERDICT_MISMATCH")
         return body
 
 
@@ -192,9 +206,13 @@ class TracePredictor:
             key["doc_id"] = key["doc_id"][len(prefix):]
             versions.append(key)
             try:
-                verifications.append(self.client.verify(citation["ref"], result["ledger_revision"]))
+                verified = self.client.verify(citation["ref"], result["ledger_revision"])
+                if verified["mode"] != result["mode"]:
+                    raise ApiError(200, "VERIFICATION_QUERY_MODE_MISMATCH")
+                verifications.append(dict(verified, protocol_validated=True))
             except ApiError as exc:
-                verifications.append({"verdict": "ERROR", "code": exc.code})
+                verifications.append({"verdict": "ERROR", "code": exc.code,
+                    "error_category": "protocol" if exc.status == 200 else "http_or_transport"})
         return {"status": result["status"], "answer": result.get("answer"), "cited_versions": versions,
                 "citations_available": True, "verifications": verifications, "raw": result,
                 "modes": modes, "actual_revision": revision, **timing}

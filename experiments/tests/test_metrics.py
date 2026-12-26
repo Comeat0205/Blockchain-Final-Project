@@ -44,7 +44,9 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(report["retrieved_version_recall"]["value"], 1)
 
     def test_mock_verification_never_counts_verified(self):
-        report = summarize([row(verifications=[{"verdict":"mock"},{"verdict":"ERROR"},{"verdict":"verified"},{"verdict":"rejected"}])])
+        report = summarize([row(verifications=[{"verdict":"mock"},{"verdict":"ERROR"},
+            {"verdict":"verified","mode":"fabric","protocol_validated":True},
+            {"verdict":"rejected","mode":"fabric","protocol_validated":True}])])
         self.assertEqual(report["metrics"]["chain_verification_rate"]["value"], .5)
         self.assertEqual(report["counts"]["verification_errors"], 1)
         self.assertEqual(report["counts"]["verification_mock"], 1)

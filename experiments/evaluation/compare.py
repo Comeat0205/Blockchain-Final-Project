@@ -15,6 +15,7 @@ def compare(directories, protocol):
         summary = json.loads((directory/"summary.json").read_text(encoding="utf-8"))
         predictions = [json.loads(line) for line in (directory/"predictions.jsonl").read_text(encoding="utf-8").splitlines()]
         identity = (config["dataset"]["dataset_sha256"],config["model_config"],config["top_k"],
+                    config.get("scoring_version"),config.get("evidence_annotations"),
                     [r["case"]["case_id"] for r in predictions])
         if reference is None:
             reference = identity
