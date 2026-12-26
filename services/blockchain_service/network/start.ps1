@@ -1,3 +1,6 @@
+[CmdletBinding()]
+param([ValidateRange(1, 65535)][int]$GatewayPort = 8081)
+
 $ErrorActionPreference = 'Stop'
 if (!$env:TRACERAG_GATEWAY_TOKEN) { $env:TRACERAG_GATEWAY_TOKEN=[guid]::NewGuid().ToString('N') }
 Push-Location $PSScriptRoot
@@ -16,9 +19,9 @@ try {
     $headers = @{ Authorization = "Bearer $env:TRACERAG_GATEWAY_TOKEN" }
     for ($i = 0; $i -lt 20; $i++) {
         try {
-            $view = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8081/internal/v1/versions/resolve' -Headers $headers -ContentType 'application/json' -Body '{"as_of_revision":null}' -TimeoutSec 12
+            $view = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:$GatewayPort/internal/v1/versions/resolve" -Headers $headers -ContentType 'application/json' -Body '{"as_of_revision":null}' -TimeoutSec 12
             if ($view.mode -eq 'fabric') {
-                Write-Host "Fabric ready on localhost:8081, revision $($view.ledger_revision)"
+                Write-Host "Fabric ready on localhost:${GatewayPort}, revision $($view.ledger_revision)"
                 return
             }
         } catch {

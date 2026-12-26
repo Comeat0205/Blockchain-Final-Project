@@ -1,0 +1,13 @@
+# Overlay for D's network/compose.yaml. Ledger volumes retain their Compose project scope.
+services:
+  gateway:
+    ports: !override
+      - "127.0.0.1:${TRACERAG_LOCAL_GATEWAY_PORT:?Set the integration gateway port}:8081"
+  build:
+    environment:
+      GOPROXY: "${TRACERAG_GO_PROXY:-https://proxy.golang.org,direct}"
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: "${TRACERAG_LOCAL_FABRIC_SUBNET:?Set the integration Fabric subnet}"

@@ -4,28 +4,7 @@
 
 ## 启动与环境隔离
 
-| 用途 | Compose 项目 | A 的运行目录 | A 的地址 |
-| --- | --- | --- | --- |
-| 演示及 E 联调 | `tracerag-demo` | `runtime/demo` | `http://127.0.0.1:8000` |
-| 实验及 F 联调 | `tracerag-eval` | `runtime/eval` | `http://127.0.0.1:8002` |
-
-每个项目使用各自的 Fabric 账本卷。D 默认的固定网关端口为 8081，同一主机上顺序启动两个项目。切换前停止当前后端和当前 Docker 项目，保留 Docker 卷及对应的运行目录。两组确需并行时分别在不同主机运行，并通过各自的后端地址接入。A 的运行目录保留链下原文和索引，应与对应 Fabric 卷配对备份和恢复。文档发布、更新和撤销等实验操作只写实验环境。
-
-在仓库根目录的 PowerShell 执行以下演示配置。已完成阶段 3B 的成员沿用本地百炼 JSON、Python 3.10 环境和当前会话中的 `OPENAI_API_KEY`。首次配置可参照 [后端百炼说明](../apps/backend/README.md)。本地 Docker 覆盖配置若指定了固定子网，每个项目配置独立且可用的子网。
-
-```powershell
-$env:COMPOSE_PROJECT_NAME = 'tracerag-demo'
-$env:TRACERAG_RUNTIME_DIR = Join-Path (Get-Location).Path 'runtime/demo'
-$env:TRACERAG_HIPPO_CONFIG = (Resolve-Path 'runtime/hipporag.bailian.json').Path
-$env:TRACERAG_GATEWAY_URL = 'http://127.0.0.1:8081'
-$env:TRACERAG_FRONTEND_ORIGINS = 'http://127.0.0.1:5173'
-& '.\services\blockchain_service\network\start.ps1'
-if (-not $?) { throw 'Fabric startup failed' }
-$py = '.\runtime\.hipporag-venv\Scripts\python.exe'
-& $py -m uvicorn apps.backend.hipporag_app:create_full_app --factory --host 127.0.0.1 --port 8000
-```
-
-D 启动脚本在同一 PowerShell 会话设置或复用 `TRACERAG_GATEWAY_TOKEN`。停止后端后，用 `docker compose -f services/blockchain_service/network/compose.yaml stop` 停止当前项目；使用本地覆盖文件时沿用启动时的 Compose 文件组合。切换为实验时设置表中的项目名、运行目录和端口，在专用会话设置该项目网关令牌，F 使用 HTTP 脚本时可留空 `TRACERAG_FRONTEND_ORIGINS`。返回某个项目时使用原项目名称和配套目录重新启动。配置变量示例见 [环境模板](../.env.example)，密钥和本地配置留在本地。
+按 [演示与实验部署说明](local-integration-deployment.md) 启动。两套环境可在同机并行，分别使用独立的 Compose 项目、私有网关端口、账本卷、原文和索引目录。接口示例中的地址适用于演示环境，实验环境使用 `http://127.0.0.1:8002`。
 
 ## E · 页面接入
 
