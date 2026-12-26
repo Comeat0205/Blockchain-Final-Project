@@ -1,0 +1,220 @@
+"""Offline integration of A with B's real parser and artifact code.
+
+The Fabric HTTP boundary and HippoRAG model runtime are stubbed in this suite.
+"""
+
+import json
+from dataclasses import replace
+from hashlib import sha256
+from pathlib import Path
+from time import monotonic, sleep
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from apps.backend.hipporag_app import create_hipporag_app
+from apps.backend.tests.test_gateway_client import SimulatedWire, _TOKEN
+from contracts.models import VersionDigest, VersionKey
+from services.knowledge_service.indexing import api as indexing
+from services.knowledge_service.indexing.tests.test_build_index import fake_hipporag_build
+
+
+DOC = "/api/v1/documents/course-notice/versions"
+QUESTION = "课程实验在哪一天提交？"
+V1 = "课程实验提交窗口为周五。"
+V2 = "课程实验提交窗口为周日。"
+
+
+def publish(client, version, text):
+    response = client.post(DOC, json={
+        "operation_id": f"notices-{version}", "expected_version": version - 1 or None,
+        "content": text, "source": {"title": "联调公告", "uri": None}, "depends_on": [],
+    })
+    assert response.status_code == 201, response.text
+    return response.json()["event"]["revision"]
+
+
+def query(client, revision=None):
+    return client.post("/api/v1/query", json={"question": QUESTION, "as_of_revision": revision, "top_k": 2})
+
+
+def ready(client, revision=None):
+    deadline = monotonic() + 4
+    while True:
+        answer = query(client, revision)
+        if answer.status_code != 503 or monotonic() >= deadline:
+            break
+        sleep(0.02)
+    assert answer.status_code == 200, answer.text
+    assert answer.headers["x-tracerag-retrieval-mode"] == "hipporag"
+    assert answer.headers["x-tracerag-generation-mode"] == "mock"
+    return answer.json()
+
+
+def view_dir(root, config, version, text):
+    digest = VersionDigest(VersionKey("course-notice", version), sha256(text.encode("utf-8")).hexdigest())
+    return root / "indexes" / indexing.compute_index_id([digest], config)
+
+
+@pytest.fixture
+def hybrid(tmp_path, monkeypatch):
+    pytest.importorskip("hipporag")
+    monkeypatch.setenv("TRACERAG_RUNTIME_DIR", str(tmp_path))
+    monkeypatch.setenv("TRACERAG_GATEWAY_TOKEN", _TOKEN)
+    monkeypatch.setenv("TRACERAG_GATEWAY_URL", "http://127.0.0.1:8081")
+    example = Path(__file__).resolve().parents[1] / "hipporag.bailian.example.json"
+    local_config = tmp_path / "bailian-fixture.json"
+    local_config.write_text(
+        example.read_text(encoding="utf-8").replace("your-workspace-id", "offline-fixture"),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("TRACERAG_HIPPO_CONFIG", str(local_config))
+    wire = SimulatedWire()
+    builds = []
+
+    def build(passages, config, output_dir):
+        builds.append(tuple(passages))
+        return fake_hipporag_build(passages, config, output_dir)
+
+    def open_fixture(save_dir, config):
+        return json.loads((save_dir / "indexed_passages.json").read_text(encoding="utf-8"))
+
+    monkeypatch.setattr("services.knowledge_service.indexing.builder.build_hipporag_index", build)
+    monkeypatch.setattr("services.knowledge_service.indexing.loader.open_hipporag_index", open_fixture)
+    monkeypatch.setattr(
+        "services.knowledge_service.indexing.loader.retrieve_passages",
+        lambda passages, question, limit: [(passage, 1.0) for passage in passages[:limit]],
+    )
+
+    def app():
+        return create_hipporag_app(transport=httpx.MockTransport(wire))
+
+    return app, builds
+
+
+def test_b_artifacts_keep_versions_separate_and_reload_without_build(hybrid, tmp_path):
+    make_app, builds = hybrid
+    app = make_app()
+    with TestClient(app) as client:
+        r1 = publish(client, 1, V1)
+        cold = query(client)
+        assert cold.status_code == 503 and cold.json()["code"] == "DEPENDENCY_UNAVAILABLE"
+        first = ready(client)
+        assert first["answer"] == "【HippoRAG 检索，模拟生成】周五"
+        ref = first["citations"][0]["ref"]
+        assert ref["key"]["version"] == 1 and ref["chunk_id"] == "course-notice:v1:b0-36"
+        assert V1.encode("utf-8")[ref["start_byte"]:ref["end_byte"]].decode() == first["citations"][0]["text"]
+
+        first_dir = view_dir(tmp_path, app.state.config, 1, V1)
+        manifest = json.loads((first_dir / "manifest.json").read_text(encoding="utf-8"))
+        assert manifest["config_id"] == indexing.compute_config_id(app.state.config)
+        assert manifest["versions"] == [{
+            "doc_id": "course-notice", "version": 1, "content_hash": sha256(V1.encode("utf-8")).hexdigest(),
+        }]
+        assert ready(client) == first
+
+        r2 = publish(client, 2, V2)
+        second = ready(client)
+        assert second["ledger_revision"] == r2 and second["answer"].endswith("周日")
+        assert [item["ref"]["key"]["version"] for item in second["citations"]] == [2]
+        assert view_dir(tmp_path, app.state.config, 2, V2).is_dir()
+        assert builds == [(V1,), (V2,)]
+
+    with TestClient(make_app()) as client:
+        assert ready(client, r1) == first
+        assert ready(client, r2) == second
+        assert builds == [(V1,), (V2,)]
+        revoked = client.post(DOC + "/2/revoke", json={"operation_id": "revoke", "reason": "测试撤销"})
+        assert revoked.status_code == 200
+        assert query(client).json()["status"] == "insufficient_evidence"
+        assert ready(client, r1) == first
+        check = client.post("/api/v1/citations/verify", json={"ledger_revision": r1, "ref": ref})
+        assert check.json()["verdict"] == "verified"
+        assert builds == [(V1,), (V2,)]
+
+
+def test_corrupt_view_rebuilds_but_model_outage_preserves_cache(hybrid, tmp_path, monkeypatch):
+    from openai import OpenAIError
+
+    make_app, builds = hybrid
+    app = make_app()
+    with TestClient(app) as client:
+        publish(client, 1, V1)
+        ready(client)
+        directory = view_dir(tmp_path, app.state.config, 1, V1)
+        (directory / "source_map.json").write_text("invalid json", encoding="utf-8")
+        assert query(client).status_code == 503
+        assert ready(client)["status"] == "answered"
+        assert builds == [(V1,), (V1,)]
+
+        def unavailable(*args, **kwargs):
+            raise OpenAIError("private model diagnostic")
+
+        for phase in ("open_hipporag_index", "retrieve_passages"):
+            with monkeypatch.context() as context:
+                context.setattr(f"services.knowledge_service.indexing.loader.{phase}", unavailable)
+                failure = query(client)
+                assert failure.status_code == 503 and failure.json()["code"] == "DEPENDENCY_UNAVAILABLE"
+                assert "private model diagnostic" not in failure.text
+                assert directory.is_dir()
+        assert ready(client)["status"] == "answered"
+        assert builds == [(V1,), (V1,)]
+
+
+def test_unverified_source_never_reaches_mock_c(hybrid, tmp_path, monkeypatch):
+    make_app, _ = hybrid
+    app = make_app()
+    with TestClient(app) as client:
+        publish(client, 1, V1)
+        ready(client)
+        original = app.state.retrieval.retrieve_evidence
+
+        def must_not_generate(*args, **kwargs):
+            pytest.fail("Unverified evidence reached Mock C")
+
+        monkeypatch.setattr(app.state.retrieval, "generate_answer", must_not_generate)
+        for damage in ("text", "offset"):
+            def corrupt(question, index, *, limit):
+                item = original(question, index, limit=limit)[0]
+                chunk = item.chunk
+                if damage == "text":
+                    chunk = replace(chunk, text="篡改")
+                else:
+                    chunk = replace(chunk, ref=replace(chunk.ref, start_byte=1))
+                return (replace(item, chunk=chunk),)
+
+            with monkeypatch.context() as context:
+                context.setattr(app.state.retrieval, "retrieve_evidence", corrupt)
+                assert query(client).json()["status"] == "insufficient_evidence"
+
+        raw = tmp_path / "documents" / sha256(V1.encode("utf-8")).hexdigest()
+        raw.write_bytes(b"tampered")
+        assert query(client).json()["status"] == "insufficient_evidence"
+
+
+def test_failed_build_and_unreachable_ledger_return_dependency_errors(hybrid, tmp_path, monkeypatch):
+    make_app, _ = hybrid
+    app = make_app()
+    with TestClient(app) as client:
+        publish(client, 1, V1)
+
+        def unavailable(*args, **kwargs):
+            raise TimeoutError("private diagnostic")
+
+        with monkeypatch.context() as context:
+            context.setattr(app.state.ledger, "resolve", unavailable)
+            result = query(client)
+            assert result.status_code == 503 and result.json()["code"] == "DEPENDENCY_UNAVAILABLE"
+            assert "private diagnostic" not in result.text
+
+        monkeypatch.setattr("services.knowledge_service.indexing.builder.build_hipporag_index", unavailable)
+        deadline = monotonic() + 4
+        while True:
+            result = query(client)
+            assert result.status_code == 503 and result.json()["code"] == "DEPENDENCY_UNAVAILABLE"
+            if result.json()["message"] == "Index build failed." or monotonic() >= deadline:
+                break
+            sleep(0.02)
+        assert result.json()["message"] == "Index build failed."
+        assert not view_dir(tmp_path, app.state.config, 1, V1).exists()

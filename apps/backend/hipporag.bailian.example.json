@@ -1,0 +1,8 @@
+{
+  "upstream_revision": "d5c8329422e0a0b834a15874545cb6a74b4f9b26",
+  "parser_version": "utf8-v1",
+  "llm_model": "qwen-flash",
+  "embedding_model": "qwen3.7-text-embedding",
+  "llm_base_url": "https://your-workspace-id.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+  "embedding_base_url": "https://your-workspace-id.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+}

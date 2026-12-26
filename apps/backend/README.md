@@ -2,6 +2,59 @@
 
 接收 E、F 的 HTTP 请求，协调 B 的解析与索引、C 的检索与生成以及 D 的链上版本核验。向客户端输出统一的文档事件、历史记录、回答及可验证引用。
 
+## 阶段 3B · 真实 Fabric、真实 HippoRAG 与模拟生成
+
+在独立的 Python 3.10 环境中，按 [B 的环境说明](../../services/knowledge_service/indexing/README.md) 检出 HippoRAG 上游提交 `d5c8329422e0a0b834a15874545cb6a74b4f9b26` 并同时解析 A 与 B 的依赖。下面的 `<HippoRAG 本地检出目录>` 替换成实际路径。
+
+```powershell
+python -m pip install -e '<HippoRAG 本地检出目录>' -r services/knowledge_service/indexing/requirements.txt -r apps/backend/tests/requirements.txt
+python -m pip check
+```
+
+阶段 3B 使用阿里云百炼的 OpenAI 兼容接口。B 已验证的模型为 `qwen-flash` 和 `qwen3.7-text-embedding`，默认向量维数为 1024。复制 [百炼配置模板](hipporag.bailian.example.json) 到忽略的 `runtime/`，将两个 Base URL 都填为自己百炼工作空间的同一个 OpenAI 兼容接入地址。模板对应北京地域，地址和密钥应来自同一地域及工作空间。SDK 使用的环境变量仍是 `OPENAI_API_KEY`，值为百炼颁发的 API Key。
+
+```powershell
+Copy-Item apps/backend/hipporag.bailian.example.json runtime/hipporag.bailian.json
+# 按百炼控制台修改本地 JSON 的两个 Base URL，再执行下面的命令。
+$env:TRACERAG_HIPPO_CONFIG = (Resolve-Path runtime/hipporag.bailian.json).Path
+$env:OPENAI_API_KEY = Read-Host '输入百炼 API Key' -MaskInput
+Remove-Item Env:OPENAI_LOG -ErrorAction SilentlyContinue
+```
+
+若当前会话已安全设置 `DASHSCOPE_API_KEY`，可用 `$env:OPENAI_API_KEY = $env:DASHSCOPE_API_KEY`。配置文件只包含模型和地址，输入密钥时使用遮蔽提示，联调结束后可关闭终端清除会话变量。
+
+先独立运行两个探测，确认模型、权限及返回格式后再进行 Fabric 联调。探测仅输出结果状态和向量维数。
+
+```powershell
+python -m apps.backend.tests.bailian_probe chat
+if ($LASTEXITCODE -ne 0) { throw 'Chat Completions 探测未通过' }
+python -m apps.backend.tests.bailian_probe embeddings
+if ($LASTEXITCODE -ne 0) { throw 'Embeddings 探测未通过' }
+```
+
+两个探测均通过后，按 D 的部署说明启动专用 Fabric 测试网，保持同一会话的 `TRACERAG_GATEWAY_URL` 与 `TRACERAG_GATEWAY_TOKEN`。
+
+```powershell
+python -m uvicorn apps.backend.hipporag_app:create_hipporag_app --factory --host 127.0.0.1 --port 8000
+```
+
+该入口由 B 解析文档、计算索引 ID、构建、加载和排序。A 复用已发布工件并继续核验证据，Mock C 消费 B 的排序结果并生成模拟答案。问答响应的 `mode: fabric` 表示账本来源，`X-TraceRAG-Retrieval-Mode: hipporag` 和 `X-TraceRAG-Generation-Mode: mock` 分别标记检索与生成。回答文本带「HippoRAG 检索，模拟生成」标识。
+
+发布样例后可使用下面的问答请求。冷索引首次构建时返回 `503`，构建完成后重发。历史查询在 JSON 中加入 `as_of_revision`。引用复验使用响应中的 `ledger_revision` 和引用的 `ref`。
+
+```powershell
+$body = @{ question = '课程实验在哪一天提交？'; top_k = 2 } | ConvertTo-Json
+Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/query' -Method Post -ContentType 'application/json; charset=utf-8' -Body $body
+```
+
+对没有活跃文档的独立 Fabric 账本执行正向验收。脚本使用真实模型建索引和排序，检查 V1/V2 的 manifest、来源字节范围、缓存复用、新应用实例的重载和撤销。它会写入并撤销自身的验收文档。
+
+```powershell
+python -m apps.backend.tests.hipporag_smoke
+```
+
+网关传输和模型运行时替身仅用于 `test_hipporag_integration.py` 的离线测试。阶段 3A 混合入口和全离线入口继续按下文启动。
+
 ## 阶段 3A · 真实 Fabric 与模拟问答
 
 先按 [D 的部署说明](../../services/blockchain_service/README.md) 用独立测试网启动 Fabric 和 Go 网关。在同一 PowerShell 会话保留启动脚本设置的 `TRACERAG_GATEWAY_TOKEN`，回到仓库根目录启动 A。也可将 `TRACERAG_GATEWAY_URL` 和 `TRACERAG_GATEWAY_TOKEN` 通过本地进程环境配置为 D 提供的值。远程网关使用 HTTPS，或通过经过认证的隧道转到本机环回地址。
@@ -98,9 +151,9 @@ E 在独立开发端口运行时，可通过开发服务器代理公共 API，�
 
 文档列表与知识图谱查询待团队确认后加入公共 API。 [契约提案](../../contracts/proposals/document-list-and-knowledge-graph.md)
 
-## 阶段 3B · 真实索引与生成的对接条件
+## 后续真实 C 对接条件
 
-- B 已在 `indexing.api` 导出 `compute_index_id(versions, config)` 和 `compute_config_id(config)`。用固定的 HippoRAG 提交和 B 的依赖构建快照，沿用 `utf8-v1` 及同一模型配置。用真实语料确认原子发布后可从最终目录重载 manifest、图谱、向量和片段来源。
-- C 现有 `generate_answer(question, evidence, config)` 使用三参数签名。联调前确认是扩展 C 的签名，还是在 A 层保留 `max_citations` 并转调三参数函数。A 在两种方案下都限制传入证据与返回引用的数量，并将 C 的 `ModelUnavailable` 映射为 `503`。
-- B 固定 `openai==3.76.1`，C 仍要求 `openai>=1.50,<3`。B、C 先确定同一 SDK 版本，再用干净的 Python 3.10 环境联装和复跑两边测试。
+- 继续使用 B 在 `indexing.api` 导出的索引身份与来源映射，沿用 `utf8-v1` 和相同模型配置。真实模型验收通过后再为 C 切换生成适配器。
+- C 的共享 `api.generate_answer(question, evidence, config)` 保持三参数签名。新合入的 `retrieval.backend.generate_answer(..., max_citations=...)` 可适配 A 的端口。真实联调时确认采用的入口，保留 A 对传入证据与返回引用的数量校验，并将 C 的 `ModelUnavailable` 映射为 `503`。
+- B、C 的依赖均锁定 `openai==3.76.1`。阶段 3B 仍使用 Mock C，后续接入时在同一 Python 3.10 环境执行真实生成验收。
 - 文档列表和知识图谱查询仍在提案中，当前公开 OpenAPI 中没有这两条路由。仓库内尚无已批准的契约变更记录。
