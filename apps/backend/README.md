@@ -2,6 +2,8 @@
 
 接收 E、F 的 HTTP 请求，协调 B 的解析与索引、C 的检索与生成以及 D 的链上版本核验。向客户端输出统一的文档事件、历史记录、回答及可验证引用。
 
+文档列表、知识图谱查询、E/F 接入及演示与实验环境隔离，见 [阶段 4A 联调说明](../../docs/phase-4a-integration.md)。
+
 ## 全真实运行 · Fabric、HippoRAG 与百炼问答
 
 沿用阶段 3B 的 Python 3.10 环境和本地百炼配置。B 和 C 均使用 `openai==3.76.1`。C 通过同一份配置的 `llm_model` 与 `llm_base_url` 调用百炼 Chat Completions JSON 模式，Embedding 继续由 B 按原配置调用。

@@ -13,6 +13,7 @@ from contracts.models import (
 )
 
 from .evidence import ref_from_json
+from .graph import GraphView, SourcedFact
 from .indexes import version_order
 
 
@@ -74,7 +75,7 @@ class MockIndexer:
         (output_dir / "mock-index.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         return manifest
 
-    def load_index(self, index_dir: Path, config: HippoRagConfig) -> SharedIndex:
+    def load_index(self, index_dir: Path, config: HippoRagConfig) -> MockIndex:
         try:
             data = json.loads((index_dir / "mock-index.json").read_text(encoding="utf-8"))
             stored = data["manifest"]
@@ -89,6 +90,16 @@ class MockIndexer:
             return MockIndex(manifest, chunks)
         except (KeyError, TypeError, AttributeError) as exc:
             raise ValueError("Invalid mock index artifact") from exc
+
+    def load_graph(self, index_dir: Path, config: HippoRagConfig) -> GraphView:
+        index = self.load_index(index_dir, config)
+        samples = {
+            "课程实验提交窗口为周五。": ("课程实验", "提交窗口", "周五"),
+            "课程实验提交窗口为周日。": ("课程实验", "提交窗口", "周日"),
+        }
+        return GraphView(index.manifest, tuple(
+            SourcedFact(samples[chunk.text], (chunk,)) for chunk in index.chunks if chunk.text in samples
+        ))
 
 
 class MockRetrieval:

@@ -2,15 +2,18 @@
 
 import json
 import logging
+import os
 import re
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Awaitable, Callable
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from jsonschema import Draft202012Validator
 from starlette.exceptions import HTTPException
@@ -37,6 +40,8 @@ from .workflow import Workflow, ledger_call
 
 CONTRACT_DIR = Path(__file__).resolve().parents[2] / "contracts"
 HEALTH_PATH = "/api/v1/health"
+DOCUMENTS_PATH = "/api/v1/documents"
+GRAPH_PATH = "/api/v1/knowledge-graph"
 PUBLISH_PATH = "/api/v1/documents/{doc_id}/versions"
 HISTORY_PATH = "/api/v1/documents/{doc_id}/history"
 REVOKE_PATH = "/api/v1/documents/{doc_id}/versions/{version}/revoke"
@@ -48,7 +53,9 @@ VALIDATORS = {
         {**SCHEMAS, "$ref": "#/$defs/" + name},
         format_checker=Draft202012Validator.FORMAT_CHECKER,
     )
-    for name in ("PublicPublishRequest", "RevokeRequest", "QueryRequest", "VerifyRequest", "Version")
+    for name in (
+        "PublicPublishRequest", "RevokeRequest", "QueryRequest", "VerifyRequest", "Version", "Revision", "GraphLimit",
+    )
 }
 DOC_ID_PATTERN = re.compile(SCHEMAS["$defs"]["DocId"]["pattern"])
 OPERATION_ID_PATTERN = re.compile(SCHEMAS["$defs"]["OperationId"]["pattern"])
@@ -72,6 +79,28 @@ def _operation_id(value: str) -> str:
     if OPERATION_ID_PATTERN.fullmatch(value) is None:
         raise ApiError(400, "INVALID_REQUEST", "Invalid operation ID.")
     return value
+
+
+def _query_int(value: str, schema: str) -> int:
+    if re.fullmatch(r"[0-9]{1,16}", value) is None or not VALIDATORS[schema].is_valid(int(value)):
+        raise ApiError(400, "INVALID_REQUEST", "Invalid revision or graph limit.")
+    return int(value)
+
+
+def _frontend_origins() -> list[str]:
+    origins = [value.strip() for value in os.getenv("TRACERAG_FRONTEND_ORIGINS", "").split(",") if value.strip()]
+    for value in origins:
+        try:
+            url = urlsplit(value)
+            valid = (
+                re.fullmatch(r"https?://[^\s/?#*\\]+", value) and url.hostname and not url.username
+                and "@" not in url.netloc and url.port != 0
+            )
+        except ValueError:
+            valid = False
+        if not valid:
+            raise ValueError("TRACERAG_FRONTEND_ORIGINS requires explicit HTTP(S) origins.")
+    return origins
 
 
 async def _body(request: Request, schema: str) -> dict:
@@ -130,7 +159,9 @@ def create_app(
     app = FastAPI(title=public_spec["info"]["title"], version=public_spec["info"]["version"], lifespan=lifespan)
     public_spec["paths"] = {
         path: public_spec["paths"][path]
-        for path in (HEALTH_PATH, PUBLISH_PATH, HISTORY_PATH, REVOKE_PATH, QUERY_PATH, VERIFY_PATH)
+        for path in (
+            HEALTH_PATH, DOCUMENTS_PATH, PUBLISH_PATH, HISTORY_PATH, REVOKE_PATH, GRAPH_PATH, QUERY_PATH, VERIFY_PATH,
+        )
     }
     app.openapi_schema = public_spec
     app.state.indexer = indexer
@@ -178,6 +209,18 @@ def create_app(
     @app.get(HEALTH_PATH)
     def health() -> dict[str, str]:
         return {"status": "ready", "mode": mode}
+
+    @app.get(DOCUMENTS_PATH)
+    def list_documents(as_of_revision: str | None = None) -> dict:
+        revision = None if as_of_revision is None else _query_int(as_of_revision, "Revision")
+        return asdict(workflow.list_documents(revision))
+
+    @app.get(GRAPH_PATH)
+    def knowledge_graph(as_of_revision: str | None = None, doc_id: str | None = None, limit: str = "100") -> dict:
+        revision = None if as_of_revision is None else _query_int(as_of_revision, "Revision")
+        if doc_id is not None:
+            _validate_doc_id(doc_id)
+        return asdict(workflow.knowledge_graph(revision, doc_id=doc_id, limit=_query_int(limit, "GraphLimit")))
 
     def publish_document(doc_id: str, payload: dict) -> dict[str, Any]:
         operation_id = _operation_id(payload["operation_id"])
@@ -267,4 +310,12 @@ def create_app(
             raise ApiError(400, "INVALID_REQUEST", "Invalid chunk hash.")
         return await run_in_threadpool(workflow.verify, ref, int(payload["ledger_revision"]))
 
+    origins = _frontend_origins()
+    if origins:
+        app.add_middleware(
+            CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
+            allow_headers=["Content-Type"], expose_headers=[
+                "X-TraceRAG-Knowledge-Mode", "X-TraceRAG-Retrieval-Mode", "X-TraceRAG-Generation-Mode",
+            ],
+        )
     return app
