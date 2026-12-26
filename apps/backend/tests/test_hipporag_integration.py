@@ -8,12 +8,13 @@ from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
 from time import monotonic, sleep
+from unittest.mock import Mock
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from apps.backend.hipporag_app import create_hipporag_app
+from apps.backend.hipporag_app import create_full_app, create_hipporag_app
 from apps.backend.tests.test_gateway_client import SimulatedWire, _TOKEN
 from contracts.models import VersionDigest, VersionKey
 from services.knowledge_service.indexing import api as indexing
@@ -87,8 +88,8 @@ def hybrid(tmp_path, monkeypatch):
         lambda passages, question, limit: [(passage, 1.0) for passage in passages[:limit]],
     )
 
-    def app():
-        return create_hipporag_app(transport=httpx.MockTransport(wire))
+    def app(factory=create_hipporag_app):
+        return factory(transport=httpx.MockTransport(wire))
 
     return app, builds
 
@@ -218,3 +219,88 @@ def test_failed_build_and_unreachable_ledger_return_dependency_errors(hybrid, tm
             sleep(0.02)
         assert result.json()["message"] == "Index build failed."
         assert not view_dir(tmp_path, app.state.config, 1, V1).exists()
+
+
+def test_full_launcher_routes_only_verified_evidence_to_c(hybrid, monkeypatch, tmp_path):
+    from services.knowledge_service.retrieval import client as model, strategy
+
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-fixture")
+    make_app, _ = hybrid
+    app = make_app(create_full_app)
+    assert isinstance(app.state.retrieval, strategy.Retrieval)
+    assert app.state.retrieval.mode == "full"
+    assert app.state.retrieval.config is app.state.config
+
+    def complete(config, system, user):
+        assert config is app.state.config
+        payload = json.loads(user)
+        row, = payload["evidence"]
+        assert row["text"] == V1
+        if system == strategy.EXTRACT:
+            return '{"kind":"other"}'
+        if "answer" in payload:
+            return '{"supported":true}'
+        return json.dumps({"status": "supported", "claims": [{
+            "text": "周五", "sources": [{"id": row["id"], "quote": row["text"]}],
+        }]})
+
+    completion = Mock(side_effect=complete)
+    monkeypatch.setattr(model, "complete", completion)
+    with TestClient(app) as client:
+        revision = publish(client, 1, V1)
+        deadline = monotonic() + 4
+        while True:
+            response = query(client)
+            if response.status_code != 503 or monotonic() >= deadline:
+                break
+            sleep(0.02)
+        assert response.status_code == 200, response.text
+        assert response.headers["x-tracerag-retrieval-mode"] == "hipporag"
+        assert response.headers["x-tracerag-generation-mode"] == "bailian"
+        assert response.json()["answer"] == "周五[1]"
+        assert response.json()["ledger_revision"] == revision
+        assert completion.call_count == 3
+
+        completion.side_effect = model.ModelUnavailable("private model diagnostic")
+        failure = query(client)
+        assert failure.status_code == 503 and failure.json()["code"] == "DEPENDENCY_UNAVAILABLE"
+        assert failure.headers["x-tracerag-generation-mode"] == "bailian"
+        assert "private model diagnostic" not in failure.text
+
+        completion.reset_mock()
+        original = tmp_path / "documents" / sha256(V1.encode("utf-8")).hexdigest()
+        original.write_bytes(b"tampered")
+        rejected = query(client)
+        assert rejected.status_code == 200 and rejected.json()["status"] == "insufficient_evidence"
+        completion.assert_not_called()
+
+
+def test_full_launcher_requires_provider_key(hybrid, monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    make_app, _ = hybrid
+    with pytest.raises(ValueError, match="OPENAI_API_KEY"):
+        make_app(create_full_app)
+
+
+def test_full_acceptance_harness_offline(hybrid, monkeypatch, tmp_path):
+    from apps.backend.tests.full_integration_smoke import exercise
+    from services.knowledge_service.retrieval import client as model, strategy
+
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-fixture")
+
+    def complete(config, system, user):
+        if system == strategy.EXTRACT:
+            return '{"kind":"other"}'
+        payload = json.loads(user)
+        if system == strategy.REVIEW_PATH or "answer" in payload:
+            return '{"supported":true}'
+        row, = payload["evidence"]
+        return json.dumps({"status": "supported", "claims": [{
+            "text": row["text"], "sources": [{"id": row["id"], "quote": row["text"]}],
+        }]})
+
+    monkeypatch.setattr(model, "complete", complete)
+    make_app, _ = hybrid
+    app = make_app(create_full_app)
+    with TestClient(app) as client:
+        exercise(client, app, tmp_path, 0, ("notice", "owner", "office"))

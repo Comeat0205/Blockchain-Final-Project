@@ -1,4 +1,4 @@
-"""Stage 3B launcher with Fabric, B's HippoRAG index, and Mock C."""
+"""Launch Fabric and B's HippoRAG index with mock or real answer generation."""
 
 import pickle
 from pathlib import Path
@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from contracts.models import HippoRagConfig, IndexManifest, RankedChunk, SharedIndex
 from services.knowledge_service.indexing import api as indexing
 
-from .bailian_config import load_bailian_settings
+from .bailian_config import bailian_api_key, load_bailian_settings
 from .errors import ApiError
 from .fabric_app import create_fabric_backend
 
@@ -66,4 +66,15 @@ def create_hipporag_app(*, transport: httpx.BaseTransport | None = None) -> Fast
     settings = load_bailian_settings()
     return create_fabric_backend(
         HippoRAGIndexer(), retrieval_mode="hipporag", transport=transport, settings=settings,
+    )
+
+
+def create_full_app(*, transport: httpx.BaseTransport | None = None) -> FastAPI:
+    from services.knowledge_service.retrieval.strategy import Retrieval
+
+    settings = load_bailian_settings()
+    bailian_api_key()
+    return create_fabric_backend(
+        HippoRAGIndexer(), retrieval_mode="hipporag", transport=transport, settings=settings,
+        retrieval=Retrieval(settings[0], mode="full"),
     )

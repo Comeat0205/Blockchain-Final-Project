@@ -2,6 +2,30 @@
 
 接收 E、F 的 HTTP 请求，协调 B 的解析与索引、C 的检索与生成以及 D 的链上版本核验。向客户端输出统一的文档事件、历史记录、回答及可验证引用。
 
+## 全真实运行 · Fabric、HippoRAG 与百炼问答
+
+沿用阶段 3B 的 Python 3.10 环境和本地百炼配置。B 和 C 均使用 `openai==3.76.1`。C 通过同一份配置的 `llm_model` 与 `llm_base_url` 调用百炼 Chat Completions JSON 模式，Embedding 继续由 B 按原配置调用。
+
+在已经配置百炼密钥和网关令牌的 PowerShell 会话中，从仓库根目录执行。请使用没有活跃文档的独立 Fabric 测试账本，验收期间避免并发写入。
+
+```powershell
+$env:TRACERAG_HIPPO_CONFIG = (Resolve-Path -LiteralPath 'runtime\hipporag.bailian.json').Path
+$env:TRACERAG_GATEWAY_URL = 'http://127.0.0.1:8081'
+Remove-Item Env:OPENAI_LOG -ErrorAction SilentlyContinue
+$py = '.\runtime\.hipporag-venv\Scripts\python.exe'
+& $py -B -m apps.backend.tests.full_integration_smoke
+```
+
+脚本先通过 C 的 SDK 客户端验证百炼 JSON 模式，再依次验证真实发布、更新、历史问答、引用复验、篡改检测、撤销和两文档多跳问答。异常场景在真实服务应用中注入模型与账本故障，检查脱敏的 `503 DEPENDENCY_UNAVAILABLE`。脚本写入合成文档，并撤销仍活跃的本次验收文档。
+
+同一会话可启动全真实后端。沿用下文的问答请求及公开 API。
+
+```powershell
+& $py -m uvicorn apps.backend.hipporag_app:create_full_app --factory --host 127.0.0.1 --port 8000
+```
+
+健康检查和问答响应标记 `X-TraceRAG-Retrieval-Mode: hipporag` 与 `X-TraceRAG-Generation-Mode: bailian`。问答响应中的 `mode: fabric` 仍表示账本来源。A 将固定账本快照下已核验的片段交给 C，并继续检查生成引用的白名单和数量。
+
 ## 阶段 3B · 真实 Fabric、真实 HippoRAG 与模拟生成
 
 在独立的 Python 3.10 环境中，按 [B 的环境说明](../../services/knowledge_service/indexing/README.md) 检出 HippoRAG 上游提交 `d5c8329422e0a0b834a15874545cb6a74b4f9b26` 并同时解析 A 与 B 的依赖。下面的 `<HippoRAG 本地检出目录>` 替换成实际路径。
@@ -17,7 +41,9 @@ python -m pip check
 Copy-Item apps/backend/hipporag.bailian.example.json runtime/hipporag.bailian.json
 # 按百炼控制台修改本地 JSON 的两个 Base URL，再执行下面的命令。
 $env:TRACERAG_HIPPO_CONFIG = (Resolve-Path runtime/hipporag.bailian.json).Path
-$env:OPENAI_API_KEY = Read-Host '输入百炼 API Key' -MaskInput
+$key = Read-Host '输入百炼 API Key' -AsSecureString
+$env:OPENAI_API_KEY = ([PSCredential]::new('bailian', $key)).GetNetworkCredential().Password
+Remove-Variable key
 Remove-Item Env:OPENAI_LOG -ErrorAction SilentlyContinue
 ```
 
