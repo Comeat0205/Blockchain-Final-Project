@@ -154,6 +154,6 @@ E 在独立开发端口运行时，可通过开发服务器代理公共 API，�
 ## 后续真实 C 对接条件
 
 - 继续使用 B 在 `indexing.api` 导出的索引身份与来源映射，沿用 `utf8-v1` 和相同模型配置。真实模型验收通过后再为 C 切换生成适配器。
-- C 现有 `generate_answer(question, evidence, config)` 使用三参数签名。联调前确认是扩展 C 的签名，还是在 A 层保留 `max_citations` 并转调三参数函数。A 在两种方案下都限制传入证据与返回引用的数量，并将 C 的 `ModelUnavailable` 映射为 `503`。
-- B 固定 `openai==3.76.1`，C 仍要求 `openai>=1.50,<3`。B、C 先确定同一 SDK 版本，再用干净的 Python 3.10 环境联装和复跑两边测试。
+- C 的共享 `api.generate_answer(question, evidence, config)` 保持三参数签名。新合入的 `retrieval.backend.generate_answer(..., max_citations=...)` 可适配 A 的端口。真实联调时确认采用的入口，保留 A 对传入证据与返回引用的数量校验，并将 C 的 `ModelUnavailable` 映射为 `503`。
+- B、C 的依赖均锁定 `openai==3.76.1`。阶段 3B 仍使用 Mock C，后续接入时在同一 Python 3.10 环境执行真实生成验收。
 - 文档列表和知识图谱查询仍在提案中，当前公开 OpenAPI 中没有这两条路由。仓库内尚无已批准的契约变更记录。
