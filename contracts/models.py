@@ -86,6 +86,37 @@ class EvidenceRef:
 
 
 @dataclass(frozen=True)
+class DocumentListResponse:
+    mode: Mode
+    ledger_revision: int
+    items: Sequence[VersionRecord]
+
+
+@dataclass(frozen=True)
+class GraphNode:
+    node_id: str
+    label: str
+
+
+@dataclass(frozen=True)
+class GraphEdge:
+    edge_id: str
+    source_node_id: str
+    target_node_id: str
+    predicate: str
+    evidence_refs: Sequence[EvidenceRef]
+
+
+@dataclass(frozen=True)
+class KnowledgeGraphResponse:
+    mode: Mode
+    ledger_revision: int
+    nodes: Sequence[GraphNode]
+    edges: Sequence[GraphEdge]
+    truncated: bool
+
+
+@dataclass(frozen=True)
 class Chunk:
     ref: EvidenceRef
     text: str

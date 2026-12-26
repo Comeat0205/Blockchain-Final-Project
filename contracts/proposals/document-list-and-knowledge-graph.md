@@ -1,6 +1,6 @@
 # 公共 API 提案 · 文档列表与知识图谱查询
 
-供 A、B、D、E、F 评审。下面两条路径暂未加入现有 `public.openapi.json`。
+阶段 4A 按以下提案实现，正式定义见 [公共 OpenAPI](../public.openapi.json) 和 [共享契约](../README.md)。
 
 ## GET /api/v1/documents
 
@@ -71,4 +71,4 @@ E 用于展示指定账本修订号的知识图谱。A 固定 D 的快照，读�
 }
 ```
 
-评审时由 B 确认图谱投影和关系来源映射，由 E 确认显示所需字段及返回规模。确认后再新增共享 schema、OpenAPI 操作和测试样例。
+阶段 4A 复用 B 已有的工件与验证函数。B 后续需确认工件字段的兼容承诺，E 后续需通过实际页面确认显示及返回规模，协作边界见 [4A 联调说明](../../docs/phase-4a-integration.md)。

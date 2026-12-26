@@ -1,0 +1,21 @@
+{
+  "name": "tracerag-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test ../../tests/frontend-api.test.mjs tests/client.test.mjs",
+    "test:ui": "playwright test",
+    "test:backend": "playwright test --config playwright.backend.config.mjs"
+  },
+  "devDependencies": {
+    "vite": "^7.3.0",
+    "@playwright/test": "^1.57.0"
+  }
+}

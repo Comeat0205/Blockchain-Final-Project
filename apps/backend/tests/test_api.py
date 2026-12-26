@@ -67,6 +67,8 @@ class PhaseOneApiTests(unittest.TestCase):
             set(routes),
             {
                 "/api/v1/health",
+                "/api/v1/documents",
+                "/api/v1/knowledge-graph",
                 "/api/v1/documents/{doc_id}/versions",
                 "/api/v1/documents/{doc_id}/history",
                 "/api/v1/documents/{doc_id}/versions/{version}/revoke",
