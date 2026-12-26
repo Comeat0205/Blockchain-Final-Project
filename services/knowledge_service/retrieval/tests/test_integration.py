@@ -141,3 +141,18 @@ def test_two_hop_source_switch(service, monkeypatch):
         assert [c["ref"]["key"] for c in result["citations"]] == [
             {"doc_id": "A", "version": rev - 2}, {"doc_id": doc, "version": 1},
         ]
+
+
+@pytest.mark.parametrize("use_b", [False, True])
+def test_smoke_harness_offline(use_b, tmp_path, mocked_runtime, monkeypatch):
+    from apps.backend.mock_knowledge import MockIndexer
+    from services.knowledge_service.retrieval.tests.test_live import exercise
+
+    def completion(config, system, user):
+        body = json.loads(user)
+        if "answer" in body:
+            return '{"supported":true}'
+        return reply(body["evidence"][0]["text"], body["evidence"])
+
+    monkeypatch.setattr(client, "complete", completion)
+    exercise(tmp_path, BAILIAN_CONFIG, indexing if use_b else MockIndexer())
