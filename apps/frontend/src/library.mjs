@@ -91,7 +91,7 @@ export function library(root, ctx) {
             (
               e,
             ) => `<div class="event"><i></i><div><b>${kindName[e.kind]} V${esc(e.record.key.version)}</b> ${tag("R" + e.revision)}
-        <p>${esc(e.reason || e.record.source.title)}</p><small>交易 ID · ${esc(e.tx_id || "无交易 ID")}</small></div></div>`,
+        <p>${esc(e.reason || e.record.source.title)}</p><p><small>全文哈希 · <code>${esc(e.record.content_hash)}</code></small></p><small>交易 ID · ${esc(e.tx_id || "无交易 ID")}</small></div></div>`,
           )
           .join("") || "<p>此修订号尚无事件。</p>");
       if (revision == null && visible.length) {

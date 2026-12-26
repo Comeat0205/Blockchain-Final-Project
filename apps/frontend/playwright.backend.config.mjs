@@ -22,7 +22,7 @@ export default defineConfig({
         '"' +
         python +
         '" -m uvicorn apps.backend.mock_app:create_mock_app --factory --host 127.0.0.1 --port 18181',
-      cwd: root,
+      cwd: process.env.TRACERAG_TEST_BACKEND_ROOT || root,
       env: {
         TRACERAG_RUNTIME_DIR: resolve(tmpdir(), "tracerag-e-" + randomUUID()),
       },
