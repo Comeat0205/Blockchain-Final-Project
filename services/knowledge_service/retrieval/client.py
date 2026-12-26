@@ -3,7 +3,7 @@
 from contracts.models import HippoRagConfig
 
 
-class ModelUnavailable(RuntimeError):
+class ModelUnavailable(ConnectionError):
     """Backend maps this dependency failure to HTTP 503."""
 
 
