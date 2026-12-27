@@ -1,0 +1,487 @@
+{
+  "format_version": 1,
+  "dataset_sha256": "2b30026bcae606186778830aba8e1fcaafb2d23bb4d2df1c303f58c82357825b",
+  "cases": {
+    "deadline-v1": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:32:20.498Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "deadline-before-update": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:32:27.630Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "deadline-v2": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:32:35.858Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 2
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "deadline-reissued": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:33:13.730Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 3
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "deadline-latest": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:33:32.723Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 3
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "office-initial": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:33:59.743Z",
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 1
+          },
+          {
+            "doc_id": "office-q",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "office-distractor": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:34:14.554Z",
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 1
+          },
+          {
+            "doc_id": "office-q",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "office-new-owner": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:34:28.228Z",
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          },
+          {
+            "doc_id": "office-c",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "office-old-source-updated": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:34:35.736Z",
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          },
+          {
+            "doc_id": "office-c",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "office-latest": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:34:48.636Z",
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          },
+          {
+            "doc_id": "office-c",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "office-q-old": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:34:59.303Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "office-q",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "office-q-new": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:35:08.147Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "office-q",
+            "version": 2
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "owner-old": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:35:14.089Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "owner-new": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:35:18.903Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "contact-v1": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:35:22.918Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "contact",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "contact-v2-same-text": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:35:31.170Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "contact",
+            "version": 2
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "eligibility-v1": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:35:40.086Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "eligibility",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "eligibility-v2": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:35:44.589Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "eligibility",
+            "version": 2
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "eligibility-latest": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:35:48.674Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "eligibility",
+            "version": 2
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "portal-v1": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:35:53.584Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "portal",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "portal-before-revoke": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:35:57.614Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "portal",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "portal-reissued": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:36:02.061Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "portal",
+            "version": 2
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "fund-both-hops": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:36:06.827Z",
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "sponsor",
+            "version": 1
+          },
+          {
+            "doc_id": "foundation",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "fund-before-revoke": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:36:11.233Z",
+      "kind": "multi_hop",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "sponsor",
+            "version": 1
+          },
+          {
+            "doc_id": "foundation",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "foundation-independent": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:36:17.727Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "foundation",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "amount-before-conflict": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:36:23.004Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "amount-resolved": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:36:29.035Z",
+      "kind": "single",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "amount-latest": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:36:42.013Z",
+      "kind": "independent",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ],
+        [
+          {
+            "doc_id": "amount-c",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    },
+    "amount-agreeing-sources": {
+      "human_confirmed": true,
+      "reviewed_by": "用户（本对话提交者；原导出姓名留空）",
+      "reviewed_at": "2026-12-26T11:36:48.378Z",
+      "kind": "independent",
+      "sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ],
+        [
+          {
+            "doc_id": "amount-c",
+            "version": 1
+          }
+        ]
+      ],
+      "review_notes": ""
+    }
+  },
+  "human_review_source": {
+    "file": "evidence-human-review.original.json",
+    "sha256": "378005ee1e80861a476cde9a6affa2b04944efca2c01dabd287652aca1db0453",
+    "exported_at": "2026-12-26T11:37:28.377Z",
+    "reviewer_name_was_blank": true
+  }
+}

@@ -1,0 +1,518 @@
+{
+  "format_version": 1,
+  "review_scope": "minimum_sufficient_evidence_v1",
+  "annotation_sha256": "ebe5166a505bdd30a65507a4b983c6d66863b6736516b6d1f2f4266bf08c1b78",
+  "source_hashes": {
+    "events.jsonl": "88c134f85e3bb3b09b0c109e3e2f19cff0d4b29982ac9fc40f21b2b1fc5a69fe",
+    "qa.jsonl": "bcb018ac202388530365e74433dd595ec413408a8f6fd94308c8e84137a9df57",
+    "metadata.json": "9d947d48f918afd26b2c10268260855bc8fa1923ca5a155006ea864cd46c4fec"
+  },
+  "reviewer": "",
+  "exported_at": "2026-12-26T11:37:28.377Z",
+  "results": [
+    {
+      "case_id": "deadline-v1",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:32:20.498Z"
+    },
+    {
+      "case_id": "deadline-before-update",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:32:27.630Z"
+    },
+    {
+      "case_id": "deadline-v2",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 2
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:32:35.858Z"
+    },
+    {
+      "case_id": "deadline-reissued",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 3
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:33:13.730Z"
+    },
+    {
+      "case_id": "deadline-latest",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "deadline",
+            "version": 3
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:33:32.723Z"
+    },
+    {
+      "case_id": "office-initial",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 1
+          },
+          {
+            "doc_id": "office-q",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "multi_hop",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:33:59.743Z"
+    },
+    {
+      "case_id": "office-distractor",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 1
+          },
+          {
+            "doc_id": "office-q",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "multi_hop",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:34:14.554Z"
+    },
+    {
+      "case_id": "office-new-owner",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          },
+          {
+            "doc_id": "office-c",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "multi_hop",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:34:28.228Z"
+    },
+    {
+      "case_id": "office-old-source-updated",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          },
+          {
+            "doc_id": "office-c",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "multi_hop",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:34:35.736Z"
+    },
+    {
+      "case_id": "office-latest",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          },
+          {
+            "doc_id": "office-c",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "multi_hop",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:34:48.636Z"
+    },
+    {
+      "case_id": "office-q-old",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "office-q",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:34:59.303Z"
+    },
+    {
+      "case_id": "office-q-new",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "office-q",
+            "version": 2
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:35:08.147Z"
+    },
+    {
+      "case_id": "owner-old",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:35:14.089Z"
+    },
+    {
+      "case_id": "owner-new",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "ownership",
+            "version": 2
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:35:18.903Z"
+    },
+    {
+      "case_id": "contact-v1",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "contact",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:35:22.918Z"
+    },
+    {
+      "case_id": "contact-v2-same-text",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "contact",
+            "version": 2
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:35:31.170Z"
+    },
+    {
+      "case_id": "eligibility-v1",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "eligibility",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:35:40.086Z"
+    },
+    {
+      "case_id": "eligibility-v2",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "eligibility",
+            "version": 2
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:35:44.589Z"
+    },
+    {
+      "case_id": "eligibility-latest",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "eligibility",
+            "version": 2
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:35:48.674Z"
+    },
+    {
+      "case_id": "portal-v1",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "portal",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:35:53.584Z"
+    },
+    {
+      "case_id": "portal-before-revoke",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "portal",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:35:57.614Z"
+    },
+    {
+      "case_id": "portal-reissued",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "portal",
+            "version": 2
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:36:02.061Z"
+    },
+    {
+      "case_id": "fund-both-hops",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "sponsor",
+            "version": 1
+          },
+          {
+            "doc_id": "foundation",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "multi_hop",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:36:06.827Z"
+    },
+    {
+      "case_id": "fund-before-revoke",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "sponsor",
+            "version": 1
+          },
+          {
+            "doc_id": "foundation",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "multi_hop",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:36:11.233Z"
+    },
+    {
+      "case_id": "foundation-independent",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "foundation",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:36:17.727Z"
+    },
+    {
+      "case_id": "amount-before-conflict",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:36:23.004Z"
+    },
+    {
+      "case_id": "amount-resolved",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "single",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:36:29.035Z"
+    },
+    {
+      "case_id": "amount-latest",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ],
+        [
+          {
+            "doc_id": "amount-c",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "independent",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:36:42.013Z"
+    },
+    {
+      "case_id": "amount-agreeing-sources",
+      "proposed_sufficient_sets": [
+        [
+          {
+            "doc_id": "amount-a",
+            "version": 1
+          }
+        ],
+        [
+          {
+            "doc_id": "amount-c",
+            "version": 1
+          }
+        ]
+      ],
+      "evidence_kind": "independent",
+      "review_result": "correct",
+      "review_result_zh": "正确",
+      "modification_notes": "",
+      "reviewed_at": "2026-12-26T11:36:48.378Z"
+    }
+  ]
+}
