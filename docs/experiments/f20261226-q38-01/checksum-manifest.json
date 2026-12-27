@@ -1,0 +1,114 @@
+{
+  ".gitattributes": {
+    "sha256": "4b8eaac0f019eca827b525847a44e21b66e83cb4bcef2012d0e944cd1a13a909",
+    "bytes": 51
+  },
+  "execution.redacted.json": {
+    "sha256": "03eef0dc7ad5fc9614e686c7bd3de22b9e4933ae418df8927152ddfe08dbbce5",
+    "bytes": 15658
+  },
+  "failure/first-tracerag-backend.redacted.txt": {
+    "sha256": "832a11caa2c3c64d2326272c5d93c9b033e1d2dfa781570797db67496a225c45",
+    "bytes": 3279
+  },
+  "failure/portal-v1.original.jsonl": {
+    "sha256": "a2b1da55f8e71e4d5831340af401574ca044720670c83e904bd0edf09d980d11",
+    "bytes": 1437
+  },
+  "failure/provenance.json": {
+    "sha256": "ec78bbf029b153d76a4a26dd8f81ca11291bbe84a466eabd1b000e794eb4e5ec",
+    "bytes": 1143
+  },
+  "figures/accuracy-active.png": {
+    "sha256": "d6dffbcc25c01fb9291032073430db6fd53c9ca600aa0dfde3a1706cb18a2987",
+    "bytes": 159585
+  },
+  "figures/accuracy-active.svg": {
+    "sha256": "308e3a166ee17764a4f4f733294d24ba8eba65a04b9dd9a48a825ce680be930c",
+    "bytes": 115449
+  },
+  "figures/accuracy-dynamic.png": {
+    "sha256": "38682c892208f9a26d6d8eae8a22d0d7af2d638a0776acce7b78b8d5e1601b12",
+    "bytes": 161617
+  },
+  "figures/accuracy-dynamic.svg": {
+    "sha256": "6b2ed377e2a77825058556feda6fc10966e4cf49ad3dd67d16375b4bde87b6ed",
+    "bytes": 113358
+  },
+  "metrics.csv": {
+    "sha256": "fc48939f3f38e3c8cf10ce33f139d53442ddb16e84a7689c1e171c47c4556814",
+    "bytes": 12759
+  },
+  "README.md": {
+    "sha256": "1a649f8ea55ad59518133ee6c193c483e9e7f71ad421c6121d102b424d1df1b8",
+    "bytes": 5630
+  },
+  "replay/revision_map.json": {
+    "sha256": "8d00b081b1c20b6c1a42c113a45e375b84ef70d90de689b36399c9001e7428f6",
+    "bytes": 25512
+  },
+  "results/dense-active/predictions.jsonl": {
+    "sha256": "460c660020d13571365e566123dce1a0c879fe42f3ae1e09faecb483cffddc3e",
+    "bytes": 91239
+  },
+  "results/dense-active/summary.json": {
+    "sha256": "4f1f21354ea88ae0f6e0289bc171b544f07dedc9dfa9cb8e00f1fe730e82dcee",
+    "bytes": 52757
+  },
+  "results/dense-history/predictions.jsonl": {
+    "sha256": "a622c50c8fb998eee2b2c52df442c07c05dac248e9efef7cc3d152aaf51881c7",
+    "bytes": 90110
+  },
+  "results/dense-history/summary.json": {
+    "sha256": "216fb4ee24d8e299ad85817bcd77bcf050e37edd87d917a6167e5d41e7ae89bc",
+    "bytes": 52784
+  },
+  "results/hipporag-active/predictions.jsonl": {
+    "sha256": "69aba19435c47d6b491c4d1b6fda744d57339c7dc484ddba0525c404de9f4772",
+    "bytes": 106491
+  },
+  "results/hipporag-active/summary.json": {
+    "sha256": "9b673fd2d33aff2d8a8fbcd31babe42b8794a3d40f2c410bf8a8af93f2fe6111",
+    "bytes": 48019
+  },
+  "results/hipporag-history/predictions.jsonl": {
+    "sha256": "09b68acda05c5d96055783dc0ec5f5dc4966eb0e707ce2aee48b8a23092e2638",
+    "bytes": 2989
+  },
+  "results/hipporag-history-paid-retry1/predictions.jsonl": {
+    "sha256": "b5856ed0261456deb3192dd552e1936b4a18d39162ee8a69f23cedcd20516dec",
+    "bytes": 3000
+  },
+  "results/hipporag-history-paid-retry2/predictions.jsonl": {
+    "sha256": "6d193f616057dde9155f1cef473bf4e6066e4a38f9666dd48a31aae731c492c2",
+    "bytes": 26128
+  },
+  "results/hipporag-history-paid-retry3/predictions.jsonl": {
+    "sha256": "a5a2c7b6133f3e578327de6c996ab698b586371327d9a9c8a163643408793a95",
+    "bytes": 106599
+  },
+  "results/hipporag-history-paid-retry3/summary.json": {
+    "sha256": "e242bb0a3ff8a362831d2310a25268b3bdc917f70cfefa2837d10b9e25b6374f",
+    "bytes": 48078
+  },
+  "results/tracerag/predictions.jsonl": {
+    "sha256": "2c14bb4a947adde8896060df07cc82539913de5674b984ae5982e2d116feae44",
+    "bytes": 67500
+  },
+  "results/tracerag-retry1/predictions.jsonl": {
+    "sha256": "c802c32edbc43d46896123f36dc191bead68461e22a975e5ae9d43375c5f3141",
+    "bytes": 95891
+  },
+  "results/tracerag-retry1/summary.json": {
+    "sha256": "c95c3be7f1ca8a1288b6e08e24f87072794e0fd65e9724800b73ca33420b84e6",
+    "bytes": 53512
+  },
+  "screenshots/completed.png": {
+    "sha256": "1e9c29d7e5e7f4376ec1d5e61bd47fcb1f60dffc18b9f41261efbc2ab5543c32",
+    "bytes": 97595
+  },
+  "screenshots/running.png": {
+    "sha256": "7450effcdd7b20f8fd9b73f886ce72a704b53636653e36a800e4a964ecddb3d6",
+    "bytes": 69523
+  }
+}

@@ -1,0 +1,19 @@
+
+NER:   0%|          | 0/7 [00:00<?, ?it/s]OpenIE response does not contain a valid JSON object with 'named_entities'. Expected {"named_entities": [...]} or a bare JSON list of entity strings.
+
+NER:   0%|          | 0/7 [00:02<?, ?it/s, billable_prompt_tokens=226, billable_completion_tokens=104, logical_prompt_tokens=226, logical_completion_tokens=104, num_cache_hit=0]
+NER:  14%|█▍        | 1/7 [00:02<00:12,  2.09s/it, billable_prompt_tokens=226, billable_completion_tokens=104, logical_prompt_tokens=226, logical_completion_tokens=104, num_cache_hit=0]
+NER:  14%|█▍        | 1/7 [00:02<00:12,  2.09s/it, billable_prompt_tokens=448, billable_completion_tokens=305, logical_prompt_tokens=448, logical_completion_tokens=305, num_cache_hit=0]
+NER:  29%|██▊       | 2/7 [00:02<00:06,  1.35s/it, billable_prompt_tokens=448, billable_completion_tokens=305, logical_prompt_tokens=448, logical_completion_tokens=305, num_cache_hit=0]
+NER:  29%|██▊       | 2/7 [00:03<00:06,  1.35s/it, billable_prompt_tokens=673, billable_completion_tokens=545, logical_prompt_tokens=673, logical_completion_tokens=545, num_cache_hit=0]
+NER:  43%|████▎     | 3/7 [00:03<00:03,  1.11it/s, billable_prompt_tokens=673, billable_completion_tokens=545, logical_prompt_tokens=673, logical_completion_tokens=545, num_cache_hit=0]
+NER:  43%|████▎     | 3/7 [00:03<00:03,  1.11it/s, billable_prompt_tokens=898, billable_completion_tokens=817, logical_prompt_tokens=898, logical_completion_tokens=817, num_cache_hit=0]
+NER:  57%|█████▋    | 4/7 [00:03<00:02,  1.30it/s, billable_prompt_tokens=898, billable_completion_tokens=817, logical_prompt_tokens=898, logical_completion_tokens=817, num_cache_hit=0]
+NER:  57%|█████▋    | 4/7 [00:04<00:02,  1.30it/s, billable_prompt_tokens=1120, billable_completion_tokens=1174, logical_prompt_tokens=1120, logical_completion_tokens=1174, num_cache_hit=0]
+NER:  71%|███████▏  | 5/7 [00:04<00:01,  1.31it/s, billable_prompt_tokens=1120, billable_completion_tokens=1174, logical_prompt_tokens=1120, logical_completion_tokens=1174, num_cache_hit=0]
+NER:  71%|███████▏  | 5/7 [00:04<00:01,  1.31it/s, billable_prompt_tokens=1345, billable_completion_tokens=1540, logical_prompt_tokens=1345, logical_completion_tokens=1540, num_cache_hit=0]
+NER:  86%|████████▌ | 6/7 [00:04<00:00,  1.83it/s, billable_prompt_tokens=1345, billable_completion_tokens=1540, logical_prompt_tokens=1345, logical_completion_tokens=1540, num_cache_hit=0]
+NER:  86%|████████▌ | 6/7 [00:06<00:00,  1.83it/s, billable_prompt_tokens=1568, billable_completion_tokens=1979, logical_prompt_tokens=1568, logical_completion_tokens=1979, num_cache_hit=0]
+NER: 100%|██████████| 7/7 [00:06<00:00,  1.09it/s, billable_prompt_tokens=1568, billable_completion_tokens=1979, logical_prompt_tokens=1568, logical_completion_tokens=1979, num_cache_hit=0]
+NER: 100%|██████████| 7/7 [00:06<00:00,  1.09it/s, billable_prompt_tokens=1568, billable_completion_tokens=1979, logical_prompt_tokens=1568, logical_completion_tokens=1979, num_cache_hit=0]
+Index build failed for 7c9b23a354e6f56ea9f1825d8ba57ca64fe44c9c38f48fb6959517e578ce576d (RuntimeError)

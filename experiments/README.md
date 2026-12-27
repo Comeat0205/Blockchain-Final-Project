@@ -129,6 +129,6 @@ F 不依赖前端、文档列表或图谱展示接口。由 A/D 确认专用账�
 
 ## 真实冒烟后修复与执行安排（最新）
 
-指标定义见 [EVALUATION_FIXES.md](EVALUATION_FIXES.md)。原 41 条 QA 有具名审核记录，正式运行采用经逐条审核的 29 条最小充分证据集合。补充证据的原始审核导出缺少姓名，待 F 补充署名说明。正式运行保留原始数据和标准答案。
+指标定义见 [EVALUATION_FIXES.md](EVALUATION_FIXES.md)。原 41 条 QA 有具名审核记录，正式运行采用经逐条审核的 29 条最小充分证据集合。补充证据的审核人署名已补齐（徐京），[PR #19](https://github.com/Comeat0205/Blockchain-Final-Project/pull/19) 已合并；见[审核署名归档](../datasets/reviews/evidence-review-archive.md)。原始审核导出的空姓名字段及逐题时间保持不变。正式运行保留原始数据和标准答案。
 
 F 已在自己的电脑独立完成正式运行。需要复现时使用[正式评测交接指南](../docs/f-formal-evaluation-guide.md)，并按实验编号保留原始预测、真实修订号映射及中断记录。
