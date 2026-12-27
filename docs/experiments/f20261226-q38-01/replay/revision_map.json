@@ -1,0 +1,838 @@
+{
+  "namespace": "ffq38formal01",
+  "dataset_sha256": "2b30026bcae606186778830aba8e1fcaafb2d23bb4d2df1c303f58c82357825b",
+  "logical_to_actual": {
+    "1": 4,
+    "0": 3,
+    "2": 5,
+    "3": 6,
+    "4": 7,
+    "5": 8,
+    "6": 9,
+    "7": 10,
+    "8": 11,
+    "9": 12,
+    "10": 13,
+    "11": 14,
+    "12": 15,
+    "13": 16,
+    "14": 17,
+    "15": 18,
+    "16": 19,
+    "17": 20,
+    "18": 21,
+    "19": 22,
+    "20": 23,
+    "21": 24,
+    "22": 25,
+    "23": 26
+  },
+  "events": [
+    {
+      "logical_revision": 1,
+      "actual_revision": 4,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 4,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-deadline",
+              "version": 1
+            },
+            "content_hash": "a56db9cc258e1a14264b57cd97dc983869b6ff870b65795af471c9929683db8a",
+            "source": {
+              "title": "合成资料：deadline",
+              "uri": "urn:tracerag:f:v1:deadline"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 4,
+            "publication_tx_id": "fe45c6833396d6662ba21ca18e3a12109ee0927dbb37766428309f66b9e78256"
+          },
+          "tx_id": "fe45c6833396d6662ba21ca18e3a12109ee0927dbb37766428309f66b9e78256",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.625
+        }
+      ]
+    },
+    {
+      "logical_revision": 2,
+      "actual_revision": 5,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 5,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-ownership",
+              "version": 1
+            },
+            "content_hash": "b60bc25c5889182875fcf18f0adf47b0bb7f6f1d3feccf8fe88579f4b9c5cf45",
+            "source": {
+              "title": "合成资料：ownership",
+              "uri": "urn:tracerag:f:v1:ownership"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 5,
+            "publication_tx_id": "b2df4c9345418d5a51da7de77a083e4f9fdf3fd3d1b8fba2982a62637850a53c"
+          },
+          "tx_id": "b2df4c9345418d5a51da7de77a083e4f9fdf3fd3d1b8fba2982a62637850a53c",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5620000000017171
+        }
+      ]
+    },
+    {
+      "logical_revision": 3,
+      "actual_revision": 6,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 6,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-office-q",
+              "version": 1
+            },
+            "content_hash": "bee37ee8f051ff10748da8b19e19aabd3e0187d80c1712aac52fe6f70c6ffc5e",
+            "source": {
+              "title": "合成资料：office-q",
+              "uri": "urn:tracerag:f:v1:office-q"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 6,
+            "publication_tx_id": "f8d550891b9a57c4571943a14bdecd93d4d4a5c105c82a4c00da3e1ae0e8aed5"
+          },
+          "tx_id": "f8d550891b9a57c4571943a14bdecd93d4d4a5c105c82a4c00da3e1ae0e8aed5",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5469999999986612
+        }
+      ]
+    },
+    {
+      "logical_revision": 4,
+      "actual_revision": 7,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 7,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-office-c",
+              "version": 1
+            },
+            "content_hash": "96dba4bd8d1540a7f8afc5d700d368188f8cad4052c9e45d16aae55405677248",
+            "source": {
+              "title": "合成资料：office-c",
+              "uri": "urn:tracerag:f:v1:office-c"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 7,
+            "publication_tx_id": "addae7c6ecde9b62bbcf1f699e7919bbcec32a43826f0a0e5238bab5ed326b52"
+          },
+          "tx_id": "addae7c6ecde9b62bbcf1f699e7919bbcec32a43826f0a0e5238bab5ed326b52",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5470000000022992
+        }
+      ]
+    },
+    {
+      "logical_revision": 5,
+      "actual_revision": 8,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 8,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-contact",
+              "version": 1
+            },
+            "content_hash": "76d56012212c307f93432c4eaa4759fb002b94154c568495f94e6606931e38ca",
+            "source": {
+              "title": "合成资料：contact",
+              "uri": "urn:tracerag:f:v1:contact"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 8,
+            "publication_tx_id": "4deb2d50b2003321b3176d3d51bca58211600b4461c8f7a6ab766689bba48f3b"
+          },
+          "tx_id": "4deb2d50b2003321b3176d3d51bca58211600b4461c8f7a6ab766689bba48f3b",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5469999999986612
+        }
+      ]
+    },
+    {
+      "logical_revision": 6,
+      "actual_revision": 9,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 9,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-eligibility",
+              "version": 1
+            },
+            "content_hash": "da71d36344bd967df103819a411a2c6c0f3c169669057f84578e9571aa4ed864",
+            "source": {
+              "title": "合成资料：eligibility",
+              "uri": "urn:tracerag:f:v1:eligibility"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 9,
+            "publication_tx_id": "58ad84f79c468951d663de90bc0510f01a4cbadfab790bf37ab9a00858e3cc2e"
+          },
+          "tx_id": "58ad84f79c468951d663de90bc0510f01a4cbadfab790bf37ab9a00858e3cc2e",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5469999999986612
+        }
+      ]
+    },
+    {
+      "logical_revision": 7,
+      "actual_revision": 10,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 10,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-portal",
+              "version": 1
+            },
+            "content_hash": "4cd1d676106cc7beeb202c2ac71fd5c2531de37f3a9ac51de5d3ded87197bbbb",
+            "source": {
+              "title": "合成资料：portal",
+              "uri": "urn:tracerag:f:v1:portal"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 10,
+            "publication_tx_id": "2ee580b43908525352d2e239d7a7ba906f141dc21b1246d2c0e1d4ce7ac214a3"
+          },
+          "tx_id": "2ee580b43908525352d2e239d7a7ba906f141dc21b1246d2c0e1d4ce7ac214a3",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5310000000026776
+        }
+      ]
+    },
+    {
+      "logical_revision": 8,
+      "actual_revision": 11,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 11,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-sponsor",
+              "version": 1
+            },
+            "content_hash": "06fff3ac7ccbadaaa694475c0ae0620cbb3dc872033b6becaeb8ee8eb3070772",
+            "source": {
+              "title": "合成资料：sponsor",
+              "uri": "urn:tracerag:f:v1:sponsor"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 11,
+            "publication_tx_id": "da15afe00bd273f317ad581978405f5646e7aa95212f31022edb2f15fd32e761"
+          },
+          "tx_id": "da15afe00bd273f317ad581978405f5646e7aa95212f31022edb2f15fd32e761",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5469999999986612
+        }
+      ]
+    },
+    {
+      "logical_revision": 9,
+      "actual_revision": 12,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 12,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-foundation",
+              "version": 1
+            },
+            "content_hash": "44161bdc9430fdf83923ecf29296567d9167254ea697e723cb42d9ade0976a5d",
+            "source": {
+              "title": "合成资料：foundation",
+              "uri": "urn:tracerag:f:v1:foundation"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 12,
+            "publication_tx_id": "9dfce866e38ae8b5f496217827c2d7a7a9f8c1106c3ae9949370ec3b23b88203"
+          },
+          "tx_id": "9dfce866e38ae8b5f496217827c2d7a7a9f8c1106c3ae9949370ec3b23b88203",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5309999999990396
+        }
+      ]
+    },
+    {
+      "logical_revision": 10,
+      "actual_revision": 13,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 13,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-amount-a",
+              "version": 1
+            },
+            "content_hash": "7a6d1e37539631a523dd5caca07040d68be92eba87bcb714c1b22ce964bda38f",
+            "source": {
+              "title": "合成资料：amount-a",
+              "uri": "urn:tracerag:f:v1:amount-a"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 13,
+            "publication_tx_id": "b937552f696b76db86695b64bdea086a6bbf3ed466e8bb1fe09714f22f22bae3"
+          },
+          "tx_id": "b937552f696b76db86695b64bdea086a6bbf3ed466e8bb1fe09714f22f22bae3",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5630000000019209
+        }
+      ]
+    },
+    {
+      "logical_revision": 11,
+      "actual_revision": 14,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 14,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-amount-b",
+              "version": 1
+            },
+            "content_hash": "6acafef80f39a67b5753b3c85ff17b8fb212dfa0ebb21f18f702579e8acd32b3",
+            "source": {
+              "title": "合成资料：amount-b",
+              "uri": "urn:tracerag:f:v1:amount-b"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 14,
+            "publication_tx_id": "4ab7f563a1fe4b2ee474c1454574cccd900588478ca687c115ff4f41919613b9"
+          },
+          "tx_id": "4ab7f563a1fe4b2ee474c1454574cccd900588478ca687c115ff4f41919613b9",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5469999999986612
+        }
+      ]
+    },
+    {
+      "logical_revision": 12,
+      "actual_revision": 15,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "update",
+          "revision": 15,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-deadline",
+              "version": 2
+            },
+            "content_hash": "1c0e2d70256efd1537d89304e696961338d529a500f243c57363ab802e0af676",
+            "source": {
+              "title": "合成资料：deadline",
+              "uri": "urn:tracerag:f:v1:deadline"
+            },
+            "previous_version": 1,
+            "depends_on": [],
+            "published_revision": 15,
+            "publication_tx_id": "4b91ae69d0721e94a62e7b05597a0252f29656bce33fff872166408f7c43bcc0"
+          },
+          "tx_id": "4b91ae69d0721e94a62e7b05597a0252f29656bce33fff872166408f7c43bcc0",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5459999999984575
+        }
+      ]
+    },
+    {
+      "logical_revision": 13,
+      "actual_revision": 16,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "update",
+          "revision": 16,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-ownership",
+              "version": 2
+            },
+            "content_hash": "8aba874aa7c9ef81539bb743a758af59a0d91de190e160ba1f1885125d59d4f8",
+            "source": {
+              "title": "合成资料：ownership",
+              "uri": "urn:tracerag:f:v1:ownership"
+            },
+            "previous_version": 1,
+            "depends_on": [],
+            "published_revision": 16,
+            "publication_tx_id": "c4205b835e95d4dc99921e2b665f3b4fa3d2e7c7cdd5f155bbfa8b562c4a9ee9"
+          },
+          "tx_id": "c4205b835e95d4dc99921e2b665f3b4fa3d2e7c7cdd5f155bbfa8b562c4a9ee9",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5320000000028813
+        }
+      ]
+    },
+    {
+      "logical_revision": 14,
+      "actual_revision": 17,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "update",
+          "revision": 17,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-office-q",
+              "version": 2
+            },
+            "content_hash": "09e5adbf2020a01b90e49c240aa8483b7e0216b5060d4f582891532b84e335de",
+            "source": {
+              "title": "合成资料：office-q",
+              "uri": "urn:tracerag:f:v1:office-q"
+            },
+            "previous_version": 1,
+            "depends_on": [],
+            "published_revision": 17,
+            "publication_tx_id": "7fa176ce8a46ba0e2ed26b7bba9b512066529ddc133c5a8ca38f6d2c95bd2299"
+          },
+          "tx_id": "7fa176ce8a46ba0e2ed26b7bba9b512066529ddc133c5a8ca38f6d2c95bd2299",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5319999999992433
+        }
+      ]
+    },
+    {
+      "logical_revision": 15,
+      "actual_revision": 18,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "update",
+          "revision": 18,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-contact",
+              "version": 2
+            },
+            "content_hash": "76d56012212c307f93432c4eaa4759fb002b94154c568495f94e6606931e38ca",
+            "source": {
+              "title": "合成资料：contact",
+              "uri": "urn:tracerag:f:v1:contact"
+            },
+            "previous_version": 1,
+            "depends_on": [],
+            "published_revision": 18,
+            "publication_tx_id": "f96634aa8d57f54e05ceace09ec2e549474540c7c1afc62d5fe34bfeb92ed805"
+          },
+          "tx_id": "f96634aa8d57f54e05ceace09ec2e549474540c7c1afc62d5fe34bfeb92ed805",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5459999999984575
+        }
+      ]
+    },
+    {
+      "logical_revision": 16,
+      "actual_revision": 19,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "update",
+          "revision": 19,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-eligibility",
+              "version": 2
+            },
+            "content_hash": "a90dcc201fab216bd9c38c0b41e96001dabee4076d29db958cc0339666f058a1",
+            "source": {
+              "title": "合成资料：eligibility",
+              "uri": "urn:tracerag:f:v1:eligibility"
+            },
+            "previous_version": 1,
+            "depends_on": [],
+            "published_revision": 19,
+            "publication_tx_id": "923421332a7d6d521daab23626f91989707fa234b15e058142fc3d3758197910"
+          },
+          "tx_id": "923421332a7d6d521daab23626f91989707fa234b15e058142fc3d3758197910",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5630000000019209
+        }
+      ]
+    },
+    {
+      "logical_revision": 17,
+      "actual_revision": 20,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "revoke",
+          "revision": 20,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-portal",
+              "version": 1
+            },
+            "content_hash": "4cd1d676106cc7beeb202c2ac71fd5c2531de37f3a9ac51de5d3ded87197bbbb",
+            "source": {
+              "title": "合成资料：portal",
+              "uri": "urn:tracerag:f:v1:portal"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 10,
+            "publication_tx_id": "2ee580b43908525352d2e239d7a7ba906f141dc21b1246d2c0e1d4ce7ac214a3"
+          },
+          "tx_id": "aefc54e2dcc0d048a285b54a938d8b572e4c6644a4cceadb21b3798cee1c09c5",
+          "reason": "合成评测：该资料停止生效"
+        }
+      },
+      "attempts": [
+        {
+          "status": 200,
+          "code": null,
+          "seconds": 0.5469999999986612
+        }
+      ]
+    },
+    {
+      "logical_revision": 18,
+      "actual_revision": 21,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "revoke",
+          "revision": 21,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-deadline",
+              "version": 2
+            },
+            "content_hash": "1c0e2d70256efd1537d89304e696961338d529a500f243c57363ab802e0af676",
+            "source": {
+              "title": "合成资料：deadline",
+              "uri": "urn:tracerag:f:v1:deadline"
+            },
+            "previous_version": 1,
+            "depends_on": [],
+            "published_revision": 15,
+            "publication_tx_id": "4b91ae69d0721e94a62e7b05597a0252f29656bce33fff872166408f7c43bcc0"
+          },
+          "tx_id": "47eab95f90518997a9448e5c40f72b67fdacfd62ed56548f8a86029019249555",
+          "reason": "合成评测：该资料停止生效"
+        }
+      },
+      "attempts": [
+        {
+          "status": 200,
+          "code": null,
+          "seconds": 0.5620000000017171
+        }
+      ]
+    },
+    {
+      "logical_revision": 19,
+      "actual_revision": 22,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "update",
+          "revision": 22,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-deadline",
+              "version": 3
+            },
+            "content_hash": "0c8cec1b7fe5c4acd8ff295c8b24d0552eb26ec524c4a7d80353eaa0ac992517",
+            "source": {
+              "title": "合成资料：deadline",
+              "uri": "urn:tracerag:f:v1:deadline"
+            },
+            "previous_version": 2,
+            "depends_on": [],
+            "published_revision": 22,
+            "publication_tx_id": "80d0bc2ae51c6eb0244b3afd4b0495ac30e8f5f1ff158a7c056586160d3371e1"
+          },
+          "tx_id": "80d0bc2ae51c6eb0244b3afd4b0495ac30e8f5f1ff158a7c056586160d3371e1",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5319999999992433
+        }
+      ]
+    },
+    {
+      "logical_revision": 20,
+      "actual_revision": 23,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "revoke",
+          "revision": 23,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-sponsor",
+              "version": 1
+            },
+            "content_hash": "06fff3ac7ccbadaaa694475c0ae0620cbb3dc872033b6becaeb8ee8eb3070772",
+            "source": {
+              "title": "合成资料：sponsor",
+              "uri": "urn:tracerag:f:v1:sponsor"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 11,
+            "publication_tx_id": "da15afe00bd273f317ad581978405f5646e7aa95212f31022edb2f15fd32e761"
+          },
+          "tx_id": "108bff8ccb8f4cfcb8d49919765d22d809c25cdd82298214c59fb6b5ff659cf1",
+          "reason": "合成评测：该资料停止生效"
+        }
+      },
+      "attempts": [
+        {
+          "status": 200,
+          "code": null,
+          "seconds": 0.5470000000022992
+        }
+      ]
+    },
+    {
+      "logical_revision": 21,
+      "actual_revision": 24,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "update",
+          "revision": 24,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-portal",
+              "version": 2
+            },
+            "content_hash": "89de920660034f6caae535b06240c6408855a8c6a5c209aca99e0aba6634737a",
+            "source": {
+              "title": "合成资料：portal",
+              "uri": "urn:tracerag:f:v1:portal"
+            },
+            "previous_version": 1,
+            "depends_on": [],
+            "published_revision": 24,
+            "publication_tx_id": "03ebc07837be5215931092057a64cf3cf8210d7fc4adca93a18007047cf021dd"
+          },
+          "tx_id": "03ebc07837be5215931092057a64cf3cf8210d7fc4adca93a18007047cf021dd",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5309999999990396
+        }
+      ]
+    },
+    {
+      "logical_revision": 22,
+      "actual_revision": 25,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "revoke",
+          "revision": 25,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-amount-b",
+              "version": 1
+            },
+            "content_hash": "6acafef80f39a67b5753b3c85ff17b8fb212dfa0ebb21f18f702579e8acd32b3",
+            "source": {
+              "title": "合成资料：amount-b",
+              "uri": "urn:tracerag:f:v1:amount-b"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 14,
+            "publication_tx_id": "4ab7f563a1fe4b2ee474c1454574cccd900588478ca687c115ff4f41919613b9"
+          },
+          "tx_id": "6d4815d3a1bd179c12f45744c754801cb6e0e93d8c86c7adc7d21b46d252778a",
+          "reason": "合成评测：该资料停止生效"
+        }
+      },
+      "attempts": [
+        {
+          "status": 200,
+          "code": null,
+          "seconds": 0.5319999999992433
+        }
+      ]
+    },
+    {
+      "logical_revision": 23,
+      "actual_revision": 26,
+      "receipt": {
+        "mode": "fabric",
+        "event": {
+          "kind": "publish",
+          "revision": 26,
+          "record": {
+            "key": {
+              "doc_id": "ffq38formal01-amount-c",
+              "version": 1
+            },
+            "content_hash": "7a6d1e37539631a523dd5caca07040d68be92eba87bcb714c1b22ce964bda38f",
+            "source": {
+              "title": "合成资料：amount-c",
+              "uri": "urn:tracerag:f:v1:amount-c"
+            },
+            "previous_version": null,
+            "depends_on": [],
+            "published_revision": 26,
+            "publication_tx_id": "705b6ef6dcb5eae3fb2fa5a0eb8c9b99ef6deebd9450225f3106eddb3074885f"
+          },
+          "tx_id": "705b6ef6dcb5eae3fb2fa5a0eb8c9b99ef6deebd9450225f3106eddb3074885f",
+          "reason": null
+        }
+      },
+      "attempts": [
+        {
+          "status": 201,
+          "code": null,
+          "seconds": 0.5309999999990396
+        }
+      ]
+    }
+  ],
+  "complete": true
+}

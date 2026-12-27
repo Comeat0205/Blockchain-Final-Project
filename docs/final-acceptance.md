@@ -82,8 +82,8 @@ F 的逻辑 R0 对应 Eval 的实际 R3。23 笔交易覆盖实际 R4–R26，�
 
 ## 归档及交付待确认
 
-- 原 41 条 QA 有具名审核记录。29 条最小充分证据有逐项审核结果和时间，原始导出的审核人姓名为空。请 F 补一条可追溯的署名说明，保留原始导出。
-- 请 F 补充首次 `portal-v1` 构图 503 的脱敏后端日志片段。报告中 `fund-before-revoke` 应明确标为逻辑 R19、实际 Fabric R22。原始预测及评分保持原样。
-- 团队需确认脱敏报告、必要图表和证据包的共享位置。账本卷、本地模型配置、密钥和完整运行目录由原环境保管。复现条件见[正式评测交接指南](f-formal-evaluation-guide.md)。
+- 原 41 条 QA 有具名审核记录。29 条最小充分证据的原始导出姓名留空；F 已另附审核人徐京的[署名确认与原件说明](../datasets/reviews/evidence-review-archive.md)，绑定原文件指纹、29 个 case_id 及补充确认时间。原始导出、逐题日期与实验使用标注均不回写。此归档依赖人工审核记录 PR 先合入。
+- 首次 `portal-v1` 构图 503 的[脱敏后端日志片段](experiments/f20261226-q38-01/failure/first-tracerag-backend.redacted.txt)与[来源字节位置及指纹](experiments/f20261226-q38-01/failure/provenance.json)已补充。日志没有逐请求时间戳或 request ID，不据此编造失败片段或供应商根因。`portal-v1` 为逻辑 R7、实际 Fabric R10；`fund-before-revoke` 为逻辑 R19、实际 Fabric R22；`amount-latest` 为逻辑 R23、实际 Fabric R26。后两例原始预测及失分保留。
+- 逐题预测、评分、41 观测与40任务等权指标、真实修订映射、图表、截图及四次中断记录见[仓库内归档索引](experiments/f20261226-q38-01/README.md)。既有完整交接包继续单独保管；本次不改论文正文、不重跑模型。账本卷、本地模型配置、密钥和完整运行目录由原环境保管。复现条件见[正式评测交接指南](f-formal-evaluation-guide.md)。
 - A 本机 Demo/Eval 隔离和 F 本机独立 Eval 均有实跑记录。跨机连通、更多干净系统以及 Fabric 多组织和高可用配置仍待验证。
 - **答辩**：按[演示手册](demo-guide.md)提前预检 Demo，准备既有截图或已构建的历史视图作为现场备用，明确它们来自此前验收。

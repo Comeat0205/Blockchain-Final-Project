@@ -1,0 +1,18 @@
+{
+  "source_relative_path": "runtime/evaluation/backend-full-error.log",
+  "source_sha256": "944773b66835575000f677ede5549b266d62109b07cca1c52b6866d803e2cd99",
+  "source_bytes": 197142,
+  "source_byte_start_inclusive": 117247,
+  "source_byte_end_exclusive": 120529,
+  "original_excerpt_sha256": "eef29427e4604f853683b7ab62960051dc17ce6a431a666f639f84fdf82e31c4",
+  "shared_excerpt_sha256": "832a11caa2c3c64d2326272c5d93c9b033e1d2dfa781570797db67496a225c45",
+  "normalization": "Decode UTF-8, normalize CRLF and progress CR to LF; redact configured endpoints and credential patterns if present. No fabricated log lines.",
+  "case_id": "portal-v1",
+  "logical_revision": 7,
+  "actual_fabric_revision": 10,
+  "first_attempt_prediction_file": "tracerag/predictions.jsonl",
+  "first_attempt_prediction_line_sha256": "a2b1da55f8e71e4d5831340af401574ca044720670c83e904bd0edf09d980d11",
+  "reported_http_status": 503,
+  "reported_error_code": "DEPENDENCY_UNAVAILABLE",
+  "limitations": "Backend excerpt has no per-line timestamps/request ID/chunk ID. Do not infer the exact malformed chunk or provider root cause from this excerpt."
+}
