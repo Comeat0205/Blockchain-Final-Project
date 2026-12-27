@@ -12,8 +12,45 @@
 
 首次失败的后端片段、精确来源字节位置及原件SHA-256见failure目录。原件没有逐请求时间戳、request_id或失败片段ID，不虚构这些字段或具体厂商根因。共享片段标准化进度日志换行并作必要脱敏。完整大日志与两份封存缓存仍在F本机。
 
-execution.redacted.json来自已验收共享包；专属端点和原仓库绝对路径已脱敏。核心预测、summary及回执保持原字节。输入数据仍使用仓库datasets/versioned；审核人徐京的确认与原始审核记录由配套PR1归档，不覆盖原始空姓名或逐题日期。
+execution.redacted.json来自已验收共享包；专属端点和原仓库绝对路径已脱敏。核心预测、summary及回执保持原字节。输入数据仍使用仓库datasets/versioned；29条最小充分证据的审核人署名已补齐（徐京），[PR #19](https://github.com/Comeat0205/Blockchain-Final-Project/pull/19) 已合并；确认说明与原始审核记录见[审核署名归档](../../../datasets/reviews/evidence-review-archive.md)。原始空姓名字段及逐题日期不回写。
 
 本归档不包含runtime环境、API Key、DPAPI文件、专属模型配置、完整索引/账本卷或论文正文。本文是结果索引与可信度边界，不替代之后的第八章写作。checksum-manifest.json用于校验本目录文件；完整已验收压缩包继续作为外部原始归档留存。
 
-复算可使用冻结仓库的experiments.evaluation.metrics.grouped_summary逐目录读取predictions.jsonl，与summary.json完整比对。compare命令使用active三目录和dynamic三目录，TraceRAG共用tracerag-retry1；输出到新目录，不覆盖现有归档。上述均为离线计算，不调用模型。
+## 离线复算：仅使用仓库归档
+
+在仓库根目录使用 Python 3.10 执行以下 PowerShell 命令。此方式只读取已归档的 predictions.jsonl 和 summary.json，用 grouped_summary 重新计算五条完整路线的全部汇总字段（含41条观测及40任务等权统计），与保存值完整比较；任一路线不一致即报错。
+
+```powershell
+@'
+import json
+from pathlib import Path
+from experiments.evaluation.metrics import grouped_summary
+
+archive = Path("docs/experiments/f20261226-q38-01/results")
+names = ("tracerag-retry1", "dense-active", "hipporag-active",
+         "dense-history", "hipporag-history-paid-retry3")
+for name in names:
+    directory = archive / name
+    rows = [json.loads(line) for line in
+            (directory / "predictions.jsonl").read_text(encoding="utf-8").splitlines()]
+    saved = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+    if grouped_summary(rows) != saved:
+        raise SystemExit(f"FAIL: {name} summary mismatch")
+    print(f"OK: {name}, {len(rows)} observations")
+'@ | python -
+```
+
+## 离线比较：使用原交接包
+
+比较器 compare 会先读取每条路线的 run_config.json，核对数据集、模型配置、K、问题序列及视图协议。本仓库的精简路线归档未包含该文件，不能直接将上述 results 目录传给 compare，否则会报 FileNotFoundError。execution.redacted.json 是执行归档，不能直接替代逐路线配置。
+
+需要重新生成两组比较表时，使用原已验收交接包中包含 run_config.json、predictions.jsonl、summary.json 的路线目录。在仓库根目录执行以下 PowerShell 命令，将 $handoff 改为实际解压位置；输出目录必须尚不存在。使用冻结实验代码提交 17262b56ee560265598d88412520f3b4a6d74b82 可复核原比较行为，切勿切换正在开发或演示的工作目录。
+
+```powershell
+$handoff = 'C:/path/to/F给A-正式实验交接-20261226'
+$results = Join-Path $handoff 'results'
+python -m experiments.evaluation.compare --protocol active --runs "$results/tracerag-retry1" "$results/dense-active" "$results/hipporag-active" --output runtime/evaluation/recheck-active-001
+python -m experiments.evaluation.compare --protocol dynamic --runs "$results/tracerag-retry1" "$results/dense-history" "$results/hipporag-history-paid-retry3" --output runtime/evaluation/recheck-dynamic-001
+```
+
+两组共用 tracerag-retry1，不是六次独立运行。两种复算方式均为离线计算，不调用模型、不重放账本，也不覆盖原始预测或汇总。
