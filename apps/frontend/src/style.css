@@ -456,6 +456,7 @@ label {
   color: #405b49;
 }
 fieldset {
+  min-width: 0;
   padding: 0;
   border: 0;
   display: grid;
@@ -472,6 +473,36 @@ dialog {
 dialog::backdrop {
   background: #10271d66;
 }
+.bodyEditor {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.bodyHead, .bodyMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+#upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  color: var(--green);
+}
+#upload svg { width: 16px; height: 16px; }
+#editorContent { min-height: 135px; }
+#fileStatus {
+  color: var(--green);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#fileStatus.notice { color: #744e1c; }
+#fileStatus:empty { display: none; }
+dialog fieldset > label { min-width: 0; }
+dialog fieldset > label input { width: 100%; }
 footer,
 .formrow,
 .filters {
@@ -522,7 +553,7 @@ dt {
 .network {
   display: block;
   width: 100%;
-  height: 300px;
+  height: var(--graph-height, 300px);
   touch-action: none;
   cursor: grab;
 }
@@ -545,9 +576,13 @@ dt {
 .edge {
   cursor: pointer;
 }
-.edge line {
+.edge path {
+  fill: none;
   stroke: #738c67;
   stroke-width: 3;
+}
+#relation-arrow path {
+  fill: #486944;
 }
 .zoom {
   position: absolute;
@@ -672,7 +707,8 @@ dt {
     margin: 12px 0;
   }
   .network {
-    height: 230px;
+    height: min(var(--graph-height, 300px), 60vw);
+    min-height: 230px;
   }
   th,
   td {

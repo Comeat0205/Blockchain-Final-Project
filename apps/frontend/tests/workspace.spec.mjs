@@ -1,6 +1,31 @@
 import { test, expect } from "@playwright/test";
 import { createHash } from "node:crypto";
 
+test("graph places subjects on the left regardless of node order and points at objects", async ({ page }) => {
+  const nodes = ["周五", "课程实验提交窗口", "教务处"].map((label, i) => ({ node_id: String(i), label }));
+  const edges = [["1", "时间为", "0"], ["2", "负责", "1"], ["1", "由其管理", "2"]]
+    .map(([source_node_id, predicate, target_node_id]) => ({ source_node_id, predicate, target_node_id, evidence_refs: [] }));
+  await page.route("**/api/v1/**", (route) => route.fulfill({
+    json: { mode: "fabric", ledger_revision: 1, items: [], nodes, edges },
+  }));
+  await page.goto("/#graph");
+  await page.selectOption("#mode", "real");
+  const svg = page.locator(".network");
+  await expect(svg.locator(".edge")).toHaveCount(3);
+  for (let i = 0; i < edges.length; i++) {
+    const path = svg.locator(`[data-edge="${i}"] path`);
+    await expect(path).toHaveAttribute("marker-end", "url(#relation-arrow)");
+    expect(await path.evaluate((p) => p.getPointAtLength(0).x < p.getPointAtLength(p.getTotalLength()).x)).toBeTruthy();
+  }
+  await page.getByLabel("关系谓词").fill("时间为");
+  await expect(svg.locator(".edge")).toHaveCount(1);
+  const subject = await svg.getByText("课程实验提交窗口").boundingBox();
+  const object = await svg.getByText("周五").boundingBox();
+  expect(subject.x + subject.width).toBeLessThan(object.x);
+  await svg.getByText("时间为").click();
+  await expect(page.locator("#proof")).toContainText("时间为");
+});
+
 test("demo navigation, historical answers, evidence, revoke and narrow viewport", async ({
   page,
 }) => {

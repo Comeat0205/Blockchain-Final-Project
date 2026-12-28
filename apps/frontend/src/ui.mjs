@@ -7,6 +7,7 @@ export const esc = (value) =>
       ],
   );
 const paths = {
+  upload: "M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6",
   library: "M3 5h4v15H3z M10 5h4v15h-4z M16 6l3-1 4 14-3 1z",
   chat: "M4 4h16v13H9l-5 4z M8 9h8 M8 12h5",
   graph:
@@ -22,16 +23,17 @@ export const icon = (name) =>
   '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
   paths[name] +
   '"/></svg>';
+export function indexPending(e) {
+  return e.code === "DEPENDENCY_UNAVAILABLE" &&
+    ["Index view is building.", "Index view is not ready."].includes(e.message);
+}
 export function message(e, proposed = false) {
   if (proposed && [404, 501].includes(e.status))
     return "接口待接入，请联系后端负责人。";
   if (e.code === "COMMIT_UNKNOWN") return "提交结果待确认，请重试原请求。";
   if (e.code === "TRANSPORT_ERROR")
     return "连接中断或响应不完整，请检查后端连接。";
-  if (
-    e.code === "DEPENDENCY_UNAVAILABLE" &&
-    ["Index view is building.", "Index view is not ready."].includes(e.message)
-  )
+  if (indexPending(e))
     return "索引正在构建或尚未就绪，请稍后重试。";
   return (
     {

@@ -41,7 +41,7 @@ root.innerHTML = `<aside><div class="brand"><span>${icon("layers")}</span>TraceR
 <div class="workspace"><div class="top"><span>工作空间 <em>/</em> <b id="crumb"></b></span><span class="badge" id="badge"></span></div>
 <main><div class="toolbar"><div id="stagebox"><label>演示场景 <select id="stage">
 <option value="1">R1 · 初次发布</option><option value="2" selected>R2 · 更新版本</option><option value="3">R3 · 撤销版本</option></select></label></div>
-<form id="snapshot"><label>快照 <input aria-label="历史修订号" type="number" min="0" max="9007199254740991" placeholder="最新" step="1"></label><button>应用</button><button type="button" id="latest">最新</button></form></div>
+<form id="snapshot"><label>快照 <input aria-label="历史修订号" type="number" min="0" max="9007199254740991" step="1"></label><button>应用</button><button type="button" id="latest">最新</button></form></div>
 <div id="view"></div><div id="toast" role="status"></div></main></div>`;
 const $ = (s) => root.querySelector(s);
 function pending() {

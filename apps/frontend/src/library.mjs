@@ -1,4 +1,5 @@
 import { esc, icon, issue, kindName, tag, docPattern } from "./ui.mjs";
+import { bindDocumentInput } from "./document-input.mjs";
 
 export function library(root, ctx) {
   const { api, revision } = ctx;
@@ -14,9 +15,9 @@ export function library(root, ctx) {
       <div><i>${icon("time")}</i><section>快照视图<strong>${revision == null ? "最新" : "历史"}</strong></section></div>
     </div>
     <section class="panel"><header><h2>文档目录</h2><button id="refresh">刷新</button></header>
-      <label class="search">${icon("search")}<input id="filter" placeholder="搜索文档标题或 ID" aria-label="搜索文档"></label>
+      <label class="search">${icon("search")}<input id="filter" placeholder="请输入标题或文档 ID" aria-label="搜索文档"></label>
       <div id="catalog" aria-live="polite"></div></section>
-    <section class="panel"><header><h2>版本时间线</h2><form id="lookup"><input required pattern="${docPattern}" aria-label="查询文档 ID" placeholder="输入文档 ID"><button>查历史</button></form></header>
+    <section class="panel"><header><h2>版本时间线</h2><form id="lookup"><input required pattern="${docPattern}" aria-label="查询文档 ID" placeholder="请输入文档 ID"><button>查历史</button></form></header>
     <div id="history" aria-live="polite" class="muted">选择一份文档，或输入文档 ID 查询历史。</div></section>`;
   const $ = (s) => root.querySelector(s);
   $("#new").disabled = revision != null && !ctx.pending();
@@ -133,7 +134,18 @@ function editor(ctx, id, last, onDone, revoke = false) {
     ${
       revoke
         ? '<label>撤销原因<textarea required maxlength="1000" name="reason"></textarea></label>'
-        : '<label>标题<input name="title" maxlength="256" required></label><label>来源 URI（可选）<input type="url" name="uri" maxlength="2048"></label><label>正文（UTF-8）<textarea required name="content" maxlength="1000000"></textarea></label>'
+        : `<label>标题<input name="title" maxlength="256" required></label>
+           <label>来源 URI（可选）<input type="url" name="uri" maxlength="2048"></label>
+           <div class="bodyEditor">
+             <div class="bodyHead">
+               <label for="editorContent">正文（UTF-8）</label>
+               ${pending ? "" : `<button type="button" id="upload">${icon("upload")}上传文档</button>
+               <input hidden type="file" id="documentFile" accept=".txt,.md,.markdown,.docx,.pdf" aria-label="选择文档">`}
+             </div>
+             <textarea id="editorContent" required name="content" maxlength="1000000" placeholder="请输入正文，或上传文档" aria-describedby="bodyHint"></textarea>
+             <div class="bodyMeta"><small id="bodyHint">TXT、Markdown、DOCX、文字版 PDF · 最大 10 MB</small><small id="charCount"></small></div>
+             <div id="fileStatus" role="status"></div>
+           </div>`
     }
     </fieldset><p class="muted">${prior ? "根据已读取的 V" + esc(prior) + " 提交变更。" : "首发将检查文档 ID 是否已存在。"}</p>
     <div id="feedback" aria-live="polite"></div><footer><button class="primary" id="submit">${heading}</button></footer></form>`;
@@ -147,6 +159,7 @@ function editor(ctx, id, last, onDone, revoke = false) {
     fields.uri.value =
       pending?.body.source.uri ?? last?.record.source.uri ?? "";
     fields.content.value = pending?.body.content ?? "";
+    bindDocumentInput(form);
   } else fields.reason.value = pending?.body.reason ?? "";
   if (pending) {
     form.querySelector("fieldset").disabled = true;
@@ -160,9 +173,11 @@ function editor(ctx, id, last, onDone, revoke = false) {
   dialog.onclose = () => dialog.remove();
   form.onsubmit = async (e) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || button.disabled) return;
     busy = true;
     button.disabled = true;
+    const upload = dialog.querySelector("#upload");
+    if (upload) upload.disabled = true;
     dialog.querySelector("header button").disabled = true;
     feedback.textContent = "正在提交…";
     const key = fields.id.value;
@@ -238,6 +253,7 @@ function editor(ctx, id, last, onDone, revoke = false) {
     } finally {
       busy = false;
       button.disabled = false;
+      if (upload) upload.disabled = false;
       dialog.querySelector("header button").disabled = false;
     }
   };

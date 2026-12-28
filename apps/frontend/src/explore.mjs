@@ -3,6 +3,7 @@ import {
   icon,
   tag,
   issue,
+  indexPending,
   evidence,
   bindEvidence,
   docPattern,
@@ -11,7 +12,7 @@ import {
 
 export function question(root, ctx) {
   root.innerHTML = `<div class="sectionHead"><div><h1>智能问答</h1><p>在选定快照中检索答案，查看引用原文与版本。</p></div></div>
-    <section class="panel"><form id="ask"><label>问题<textarea required maxlength="4000" name="question" placeholder="课程实验在哪一天提交？"></textarea></label>
+    <section class="panel"><form id="ask"><label>问题<textarea required maxlength="4000" name="question" placeholder="请输入问题"></textarea></label>
     <div class="formrow"><label>检索条数<input required type="number" name="top" value="5" min="1" max="20"></label><button class="primary">提交问题 ${icon("arrow")}</button></div></form></section>
     <section class="panel" aria-live="polite"><header><h2>回答与引用</h2></header><div id="answer" class="muted">提交问题后，在此查看回答。</div></section>`;
   const form = root.querySelector("form"),
@@ -65,13 +66,51 @@ export function question(root, ctx) {
   };
 }
 
+// Group by role, not API node order. An entity can appear in both columns.
+function relationLayout(nodes, edges) {
+  const labels = new Map(nodes.map((n) => [n.node_id, n.label]));
+  const subjects = new Map();
+  edges.forEach((edge, index) => {
+    if (!subjects.has(edge.source_node_id)) subjects.set(edge.source_node_id, []);
+    subjects.get(edge.source_node_id).push(index);
+  });
+  const rows = [...subjects.values()].flat();
+  const objects = new Set(rows.map((i) => edges[i].target_node_id));
+  const isolated = [...labels.keys()].filter((id) => !subjects.has(id) && !objects.has(id));
+  const height = Math.max(290, Math.max(rows.length, isolated.length) * 78 + 90);
+  const yAt = (i, size) => height / 2 + (i - (size - 1) / 2) * 78;
+  const dots = [];
+  function column(ids, x) {
+    const positions = new Map();
+    ids.forEach((id, i) => {
+      const y = yAt(i, ids.length);
+      positions.set(id, y);
+      dots.push(`<g transform="translate(${x} ${y})"><circle r="15"/><circle class="core" r="5"/><text y="35">${esc(labels.get(id))}</text></g>`);
+    });
+    return positions;
+  }
+  const left = column([...subjects.keys()], 112);
+  const right = column([...objects], 528);
+  column(isolated, 320);
+  // Each predicate gets its own horizontal lane, including parallel edges.
+  const lines = rows.map((index, row) => {
+    const edge = edges[index];
+    const start = left.get(edge.source_node_id);
+    const end = right.get(edge.target_node_id);
+    const y = yAt(row, rows.length);
+    const d = `M128 ${start} C188 ${start} 196 ${y} 256 ${y} H384 C444 ${y} 452 ${end} 509 ${end}`;
+    return `<g data-edge="${index}" class="edge"><path d="${d}" marker-end="url(#relation-arrow)"/><text x="320" y="${y - 9}">${esc(edge.predicate)}</text></g>`;
+  }).join("");
+  return { labels, height, lines, dots: dots.join("") };
+}
+
 export function graph(root, ctx) {
   root.innerHTML = `<div class="sectionHead"><div><h1>知识图谱</h1><p>探索实体间的关系，沿关系查看来源证据。</p></div></div>
-    <section class="panel"><form class="filters"><label>来源文档<input name="doc" pattern="${docPattern}" placeholder="全部文档"></label>
+    <section class="panel"><form class="filters"><label>来源文档<input name="doc" pattern="${docPattern}" placeholder="请输入文档 ID"></label>
     <label>关系上限<input required type="number" name="limit" min="1" max="500" value="100"></label><button class="primary">查询图谱</button></form></section>
     <section class="panel"><header><h2>关系视图</h2><span class="muted">${revisionLabel(ctx.revision)}</span></header>
-    <div class="filters"><label>节点标签<input type="search" name="label" placeholder="匹配任一端点"></label>
-    <label>关系谓词<input type="search" name="predicate" placeholder="筛选当前结果"></label></div>
+    <div class="filters"><label>节点标签<input type="search" name="label" placeholder="请输入节点标签"></label>
+    <label>关系谓词<input type="search" name="predicate" placeholder="请输入关系谓词"></label></div>
     <div id="map" aria-live="polite"></div></section>
     <section class="panel"><header><h2>关系证据</h2></header><div id="proof" class="muted">选择一条关系查看其证据。</div></section>`;
   const form = root.querySelector("form"),
@@ -87,14 +126,25 @@ export function graph(root, ctx) {
     map.textContent = "正在加载图谱…";
     proof.textContent = "选择一条关系查看其证据。";
     try {
-      const g = await ctx.api.graph({
+      const query = {
         as_of_revision: ctx.revision,
         doc_id: form.elements.doc.value,
         limit: Number(form.elements.limit.value),
-      });
-      if (ticket !== token) return;
-      snapshot = g;
-      render();
+      };
+      for (let attempt = 0; ticket === token && root.isConnected; attempt++) {
+        try {
+          const g = await ctx.api.graph(query);
+          if (ticket !== token || !root.isConnected) return;
+          snapshot = g;
+          render();
+          return;
+        } catch (e) {
+          if (ticket !== token || !root.isConnected) return;
+          if (attempt >= 30 || !indexPending(e)) throw e;
+          map.textContent = "正在构建索引、提取关系，完成后将自动展示图谱…";
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
+      }
     } catch (e) {
       if (ticket === token) map.innerHTML = issue(e, true);
     }
@@ -144,35 +194,14 @@ export function graph(root, ctx) {
       );
       return;
     }
-    const positions = new Map(
-      g.nodes.map((n, i) => {
-        const angle = (2 * Math.PI * i) / g.nodes.length + Math.PI;
-        return [
-          n.node_id,
-          {
-            x: 320 + 215 * Math.cos(angle),
-            y: 145 + 100 * Math.sin(angle),
-            label: n.label,
-          },
-        ];
-      }),
-    );
-    const lines = g.edges
-      .map((edge, i) => {
-        const a = positions.get(edge.source_node_id),
-          b = positions.get(edge.target_node_id);
-        return `<g data-edge="${i}" class="edge"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><text x="${(a.x + b.x) / 2}" y="${(a.y + b.y) / 2 - 8}">${esc(edge.predicate)}</text></g>`;
-      })
-      .join("");
-    const dots = Array.from(
-      positions.values(),
-      (n) =>
-        `<g transform="translate(${n.x} ${n.y})"><circle r="15"/><circle class="core" r="5"/><text y="35">${esc(n.label)}</text></g>`,
-    ).join("");
+    const { labels, height, lines, dots } = relationLayout(g.nodes, g.edges);
+    const viewportHeight = Math.min(height, 570);
     map.insertAdjacentHTML(
       "beforeend",
-      `<div class="canvas"><svg class="network" viewBox="0 0 640 290" aria-label="关系图"><g>${lines}${dots}</g></svg>
-      <div class="zoom"><button aria-label="缩小">−</button><button aria-label="放大">+</button><button>复位</button></div></div><div class="actions relations">${g.edges.map((e, i) => '<button data-edge="' + i + '">' + esc(positions.get(e.source_node_id).label) + " → " + esc(e.predicate) + " → " + esc(positions.get(e.target_node_id).label) + "</button>").join("")}</div>`,
+      `<div class="canvas"><svg class="network" viewBox="0 0 640 ${viewportHeight}" style="--graph-height:${viewportHeight + 10}px" aria-label="关系图">
+      <defs><marker id="relation-arrow" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="14" refY="7" orient="auto"><path d="M0 0 L14 7 L0 14 L3 7 Z"/></marker></defs>
+      <g>${lines}${dots}</g></svg>
+      <div class="zoom"><button aria-label="缩小">−</button><button aria-label="放大">+</button><button>复位</button></div></div><div class="actions relations">${g.edges.map((e, i) => '<button data-edge="' + i + '">' + esc(labels.get(e.source_node_id)) + " → " + esc(e.predicate) + " → " + esc(labels.get(e.target_node_id)) + "</button>").join("")}</div>`,
     );
     for (const el of map.querySelectorAll("[data-edge]"))
       el.onclick = () => {
@@ -191,13 +220,13 @@ export function graph(root, ctx) {
       y = 0,
       drag;
     function paint() {
-      svg.setAttribute("viewBox", [x, y, 640 / scale, 290 / scale].join(" "));
+      svg.setAttribute("viewBox", [x, y, 640 / scale, viewportHeight / scale].join(" "));
     }
     function zoom(factor) {
       const old = scale;
       scale = Math.min(5, Math.max(0.4, scale * factor));
       x += 320 / old - 320 / scale;
-      y += 145 / old - 145 / scale;
+      y += (viewportHeight / 2) * (1 / old - 1 / scale);
       paint();
     }
     const buttons = map.querySelectorAll(".zoom button");

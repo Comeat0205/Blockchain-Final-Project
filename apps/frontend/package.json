@@ -15,7 +15,11 @@
     "test:backend": "playwright test --config playwright.backend.config.mjs"
   },
   "devDependencies": {
-    "vite": "^7.3.0",
-    "@playwright/test": "^1.57.0"
+    "@playwright/test": "^1.57.0",
+    "vite": "^7.3.0"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "pdfjs-dist": "^6.5.438"
   }
 }
