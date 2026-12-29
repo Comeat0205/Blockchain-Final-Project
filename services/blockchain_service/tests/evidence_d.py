@@ -13,6 +13,10 @@ from .integration_d import check_network
 
 def evidence():
     check_network()
+    verify_original()
+
+
+def verify_original():
     with TemporaryDirectory() as directory, patch.dict(os.environ, {"TRACERAG_RUNTIME_DIR": directory}):
         app = create_fabric_app()
         with TestClient(app) as client:

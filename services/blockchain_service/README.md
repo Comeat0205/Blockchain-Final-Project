@@ -1,5 +1,7 @@
 # D · TraceRAG 版本账本
 
+三组织网络、联合背书及故障测试见[多组织验证说明](network/multi/README.md)。以下保留原单组织流程。
+
 在本目录运行。独立验证只需要 Docker Desktop（Linux 容器、Compose v2）、PowerShell 和带 jsonschema 的 Python。构建使用容器内 Go 1.24.13，节点与工具为 Fabric 2.5.12。首次启动需要联网拉取镜像和 Go 依赖。
 
 ## 本地运行

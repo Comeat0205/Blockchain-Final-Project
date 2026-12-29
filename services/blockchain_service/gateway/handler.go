@@ -17,6 +17,8 @@ type Backend interface {
 func fail(w http.ResponseWriter, e error) {
 	code := http.StatusServiceUnavailable
 	switch e {
+	case ledger.Forbidden:
+		code = 403
 	case ledger.Invalid:
 		code = 400
 	case ledger.Missing:
@@ -54,6 +56,13 @@ func NewHandler(token string, backend Backend) http.Handler {
 				fail(w, e)
 				return
 			}
+			if values := r.Header.Values("X-Trace-Endorsers"); len(values) > 0 {
+				if len(values) != 1 || values[0] == "" || action != "publish" {
+					fail(w, ledger.Invalid)
+					return
+				}
+				req.Endorsers = values[0]
+			}
 			result, e := backend.Call(r.Context(), req, b)
 			if e != nil {
 				fail(w, e)
@@ -68,6 +77,7 @@ func NewHandler(token string, backend Backend) http.Handler {
 	const root = "/internal/v1/documents/{doc_id}/"
 	mux.HandleFunc("POST "+root+"versions", handle("publish"))
 	mux.HandleFunc("POST "+root+"versions/{version}/revoke", handle("revoke"))
+	mux.HandleFunc("GET "+root+"policy", handle("policy"))
 	mux.HandleFunc("GET "+root+"history", handle("history"))
 	mux.HandleFunc("POST /internal/v1/versions/resolve", handle("resolve"))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
