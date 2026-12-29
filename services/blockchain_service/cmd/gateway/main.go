@@ -43,7 +43,11 @@ func main() {
 	if addr == "" {
 		addr = "127.0.0.1:8081"
 	}
-	server := http.Server{Addr: addr, Handler: gateway.NewHandler(required("TRACERAG_GATEWAY_TOKEN"), gateway.Fabric{Contract: c}), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 55 * time.Second}
+	adapter := gateway.Fabric{Contract: c, Writes: make(chan struct{}, 1)}
+	if os.Getenv("TRACERAG_MULTI") == "1" {
+		adapter.MSP = required("FABRIC_MSP_ID")
+	}
+	server := http.Server{Addr: addr, Handler: gateway.NewHandler(required("TRACERAG_GATEWAY_TOKEN"), adapter), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 55 * time.Second}
 	log.Println("Fabric gateway listening on", addr)
 	if e := server.ListenAndServe(); e != nil {
 		log.Print(e)

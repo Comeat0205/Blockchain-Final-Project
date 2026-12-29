@@ -76,11 +76,13 @@ type Snapshot struct {
 	Records  []Record `json:"records"`
 }
 type Request struct {
-	Action  string
-	Target  Key
-	Publish Publish
-	Revoke  Revoke
-	Resolve Resolve
+	Actor     string
+	Endorsers string
+	Action    string
+	Target    Key
+	Publish   Publish
+	Revoke    Revoke
+	Resolve   Resolve
 }
 
 func validVersion(v int64) bool { return v > 0 && v <= Max }
@@ -115,7 +117,7 @@ func Parse(action, id string, version int64, b []byte) (Request, error) {
 		return r, Invalid
 	}
 	switch action {
-	case "history":
+	case "history", "policy":
 		if len(b) != 0 {
 			return r, Invalid
 		}

@@ -1,0 +1,72 @@
+Profiles:
+  Trace:
+    Capabilities: {V2_0: true}
+    Policies: &defaults
+      Readers: {Type: ImplicitMeta, Rule: ANY Readers}
+      Writers: {Type: ImplicitMeta, Rule: ANY Writers}
+      Admins: {Type: ImplicitMeta, Rule: MAJORITY Admins}
+    Orderer:
+      OrdererType: etcdraft
+      EtcdRaft:
+        Consenters:
+          - Host: orderer1.example.com
+            Port: 7050
+            ClientTLSCert: /data/ordererOrganizations/example.com/orderers/orderer1.example.com/tls/server.crt
+            ServerTLSCert: /data/ordererOrganizations/example.com/orderers/orderer1.example.com/tls/server.crt
+          - Host: orderer2.example.com
+            Port: 7050
+            ClientTLSCert: /data/ordererOrganizations/example.com/orderers/orderer2.example.com/tls/server.crt
+            ServerTLSCert: /data/ordererOrganizations/example.com/orderers/orderer2.example.com/tls/server.crt
+          - Host: orderer3.example.com
+            Port: 7050
+            ClientTLSCert: /data/ordererOrganizations/example.com/orderers/orderer3.example.com/tls/server.crt
+            ServerTLSCert: /data/ordererOrganizations/example.com/orderers/orderer3.example.com/tls/server.crt
+      BatchTimeout: 500ms
+      BatchSize: {MaxMessageCount: 10, AbsoluteMaxBytes: 10 MB, PreferredMaxBytes: 2 MB}
+      Capabilities: {V2_0: true}
+      Policies:
+        <<: *defaults
+        BlockValidation: {Type: ImplicitMeta, Rule: ANY Writers}
+      Organizations:
+        - Name: OrdererMSP
+          ID: OrdererMSP
+          MSPDir: /data/ordererOrganizations/example.com/msp
+          OrdererEndpoints: [orderer1.example.com:7050, orderer2.example.com:7050, orderer3.example.com:7050]
+          Policies:
+            Readers: {Type: Signature, Rule: "OR('OrdererMSP.member')"}
+            Writers: {Type: Signature, Rule: "OR('OrdererMSP.member')"}
+            Admins: {Type: Signature, Rule: "OR('OrdererMSP.admin')"}
+    Application:
+      Capabilities: {V2_5: true}
+      Policies:
+        <<: *defaults
+        LifecycleEndorsement: {Type: ImplicitMeta, Rule: MAJORITY Endorsement}
+        Endorsement: {Type: ImplicitMeta, Rule: MAJORITY Endorsement}
+      Organizations:
+        - Name: Org1MSP
+          ID: Org1MSP
+          MSPDir: /data/peerOrganizations/org1.example.com/msp
+          Policies:
+            Readers: {Type: Signature, Rule: "OR('Org1MSP.member')"}
+            Writers: {Type: Signature, Rule: "OR('Org1MSP.client','Org1MSP.admin')"}
+            Admins: {Type: Signature, Rule: "OR('Org1MSP.admin')"}
+            Endorsement: {Type: Signature, Rule: "OR('Org1MSP.peer')"}
+          AnchorPeers: [{Host: peer0.org1.example.com, Port: 7051}]
+        - Name: Org2MSP
+          ID: Org2MSP
+          MSPDir: /data/peerOrganizations/org2.example.com/msp
+          Policies:
+            Readers: {Type: Signature, Rule: "OR('Org2MSP.member')"}
+            Writers: {Type: Signature, Rule: "OR('Org2MSP.client','Org2MSP.admin')"}
+            Admins: {Type: Signature, Rule: "OR('Org2MSP.admin')"}
+            Endorsement: {Type: Signature, Rule: "OR('Org2MSP.peer')"}
+          AnchorPeers: [{Host: peer0.org2.example.com, Port: 7051}]
+        - Name: Org3MSP
+          ID: Org3MSP
+          MSPDir: /data/peerOrganizations/org3.example.com/msp
+          Policies:
+            Readers: {Type: Signature, Rule: "OR('Org3MSP.member')"}
+            Writers: {Type: Signature, Rule: "OR('Org3MSP.client','Org3MSP.admin')"}
+            Admins: {Type: Signature, Rule: "OR('Org3MSP.admin')"}
+            Endorsement: {Type: Signature, Rule: "OR('Org3MSP.peer')"}
+          AnchorPeers: [{Host: peer0.org3.example.com, Port: 7051}]

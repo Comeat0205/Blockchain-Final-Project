@@ -39,6 +39,9 @@ func save(s State, key string, v any) error {
 	return s.PutState(key, b)
 }
 func Execute(s State, r Request) (any, error) {
+	if r.Action == "policy" {
+		return policyFor(s, r.Target.ID)
+	}
 	var rev int64
 	if _, e := read(s, "revision", &rev); e != nil {
 		return nil, e
@@ -55,6 +58,9 @@ func Execute(s State, r Request) (any, error) {
 	if exists, e := read(s, opKey, &old); e != nil {
 		return nil, e
 	} else if exists {
+		if old.Request.Actor != r.Actor {
+			return nil, Forbidden
+		}
 		if !reflect.DeepEqual(old.Request, r) {
 			return nil, Reused
 		}
@@ -69,6 +75,11 @@ func Execute(s State, r Request) (any, error) {
 	found, e := read(s, key, &current)
 	if e != nil {
 		return nil, e
+	}
+	if r.Actor != "" {
+		if err := authorize(s, r, found); err != nil {
+			return nil, err
+		}
 	}
 	tx := s.GetTxID()
 	var txID *string
@@ -125,6 +136,9 @@ func Execute(s State, r Request) (any, error) {
 			return nil, e
 		}
 	}
+	if e := updateIndexes(s, ev, found); e != nil {
+		return nil, e
+	}
 	return result, nil
 }
 
@@ -140,9 +154,41 @@ func query(s State, r Request, rev int64) (any, error) {
 	if s.GetTxID() != "" {
 		mode = "fabric"
 	}
+	if r.Action == "history" {
+		var idx historyIndex
+		ok, e := read(s, "history:"+r.Target.ID, &idx)
+		if e != nil {
+			return nil, e
+		}
+		if ok {
+			return indexedHistory(s, mode, r.Target.ID, idx, rev)
+		}
+	}
+	return replay(s, r, rev, mode, true)
+}
+
+func replay(s State, r Request, rev int64, mode string, accelerate bool) (any, error) {
 	h := History{Mode: mode}
 	active := map[string]Record{}
-	for n := int64(1); n <= rev; n++ {
+	start := int64(0)
+	if accelerate && r.Action == "resolve" && rev >= interval {
+		base := rev - rev%interval
+		var cp Snapshot
+		ok, e := read(s, checkpointKey(base), &cp)
+		if e != nil {
+			return nil, e
+		}
+		if ok {
+			if cp.Revision != base || cp.Records == nil {
+				return nil, Unavailable
+			}
+			for _, rec := range cp.Records {
+				active[rec.Key.ID] = rec
+			}
+			start = base
+		}
+	}
+	for n := start + 1; n <= rev; n++ {
 		var ev Event
 		if ok, e := read(s, eventKey(n), &ev); e != nil || !ok || ev.Revision != n {
 			return nil, Unavailable
